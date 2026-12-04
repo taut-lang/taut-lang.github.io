@@ -79,7 +79,7 @@
               <button class="copy-button" type="button" data-copy="cb-1" hidden>Copy</button>
             </div>
           </div>
-          <pre><code id="cb-1">pub pure fn is_leap_year(y Int) Bool {
+          <pre><code id="cb-1" data-lang="taut">pub pure fn is_leap_year(y Int) Bool {
     (y % 4 == 0 &amp;&amp; y % 100 != 0) || (y % 400 == 0)
 }
 
@@ -156,7 +156,7 @@ pub pure fn verify_lease_reopen_bug_caught() Bool { true }</code></pre>
               <button class="copy-button" type="button" data-copy="cb-3" hidden>Copy</button>
             </div>
           </div>
-          <pre><code id="cb-3">pub record Ledger {
+          <pre><code id="cb-3" data-lang="taut" data-taut="compile_fail=E0703">pub record Ledger {
     balance Int
     ghost ever_overdrawn Bool
 }
@@ -222,7 +222,7 @@ pub pure fn verify_wf_catches_crash_loop() Bool { true }</code></pre>
               <button class="copy-button" type="button" data-copy="cb-5" hidden>Copy</button>
             </div>
           </div>
-          <pre><code id="cb-5">@repr(C)
+          <pre><code id="cb-5" data-lang="taut">@repr(C)
 pub record PacketHeader {
     magic Int
     length Int
@@ -275,26 +275,22 @@ pub fn k_saxpy_f32(
             <span>account_evolution.taut</span>
             <button class="copy-button" type="button" data-copy="cb-7" hidden>Copy</button>
           </div>
-          <pre><code id="cb-7">pub record Account@v1 {
-    id Int
-    cents Int where self &gt;= 0
+          <pre><code id="cb-7" data-lang="taut" data-taut="no_run">@evolve("acme.Account")
+pub record Account {
+    @field(1) id Int
+    @field(2) cents Int where self &gt;= 0
+    @field(3) currency_code Int where self &gt;= 0 = 840
 }
 
-pub record Account@v2 {
-    id Int
-    cents Int where self &gt;= 0
-    currency_code Int where self &gt;= 0
-}
-
-evolution Account@v1 -&gt; Account@v2 {
-    forward(a Account@v1) Account@v2 {
+evolution Account: v1 &lt;-&gt; v2 {
+    up(a Account@v1) Account@v2 {
         Account@v2 { id = a.id, cents = a.cents, currency_code = 840 }
     }
-    backward(b Account@v2) Account@v1 {
+    down(b Account@v2) Account@v1 allow_loss(b.currency_code) {
         Account@v1 { id = b.id, cents = b.cents }
     }
 }
-// taut evolve account_evolution.taut --emit-sql migration.sql</code></pre>
+// taut evolve check account_v1.taut account_v2.taut --emit-migration migration.sql</code></pre>
         </div>
       </section>
 
@@ -309,7 +305,7 @@ evolution Account@v1 -&gt; Account@v2 {
               <button class="copy-button" type="button" data-copy="cb-8" hidden>Copy</button>
             </div>
           </div>
-          <pre><code id="cb-8">pub lock_lattice KernelLocks {
+          <pre><code id="cb-8" data-lang="taut" data-taut="no_run">pub lock_lattice KernelLocks {
     SessionLock &lt; StorageTxnLock &lt; ReceiptLock
 }
 
@@ -326,7 +322,7 @@ pub fn commit_turn_safely(epoch Int) Int {
 
       <section class="guide-section" id="pytorch-nn">
         <h2>9. PyTorch-Style ML &amp; Transformer Training (<code>std/nn</code>)</h2>
-        <p>Taut's <code>std/nn</code> mirrors PyTorch's <code>nn.Linear</code>, <code>nn.TransformerEncoderLayer</code>, callable layers (<code>head(blk(seq))</code>), operator-overloaded <code>x @ w</code>, <code>loss.backward()</code>, and <code>opt.step()</code> — plus <strong>compile-time shape proofs</strong> on <code>Matrix[R, C]</code> and zero-GC Perceus memory management (<code>live_objects = 0</code>). Full tests including FP16 AMP (<code>MixedPrecisionLinear</code> + <code>GradScaler</code>) live in <a href="https://github.com/taut-lang/taut/blob/main/std/nn/nn_test.taut"><code>std/nn/nn_test.taut</code></a>.</p>
+        <p>Taut's <code>std/nn</code> mirrors PyTorch's <code>nn.Linear</code>, <code>nn.TransformerEncoderLayer</code>, callable layers (<code>head(blk(seq))</code>), operator-overloaded <code>x @ w</code>, <code>loss.backward()</code>, and <code>opt.step()</code> — plus <strong>compile-time shape proofs</strong> on <code>Matrix[R, C]</code>, <code>nn.Tensor[R, C]</code>, and layer composition (<code>head(blk(seq))</code>), with zero-GC Perceus memory management (<code>live_objects = 0</code>). Full tests including FP16 AMP (<code>MixedPrecisionLinear</code> + <code>GradScaler</code>) live in <a href="https://github.com/taut-lang/taut/blob/main/std/nn/nn_test.taut"><code>std/nn/nn_test.taut</code></a>.</p>
         <div class="compare-grid">
           <div class="command-card">
             <div class="command-header">
@@ -353,15 +349,16 @@ for _ in range(25):
               <span>transformer_train.taut</span>
               <button class="copy-button" type="button" data-copy="cb-9" hidden>Copy</button>
             </div>
-            <pre><code id="cb-9" data-lang="taut">import std.nn as nn
+            <pre><code id="cb-9" data-lang="taut">import std.gpu.tensor
+import std.nn as nn
 
 // Caught AT COMPILE TIME if inner dims disagree (E0440)!
-pub pure fn verified_proj(x Matrix[4, 8], w Matrix[8, 2]) Matrix[4, 2] {
+pub pure fn verified_proj(x tensor.Matrix[4, 8], w tensor.Matrix[8, 2]) tensor.Matrix[4, 2] {
     x @ w
 }
 
 pub fn train_transformer() Float {
-    let seq = nn.tensor2d(3, 4, [
+    let seq = nn.tensor(3, 4, [
         1.0,  0.2, -0.5,  0.3,
        -0.4,  1.1,  0.2, -0.8,
         0.5, -0.6,  1.2,  0.4,
@@ -387,7 +384,7 @@ pub fn train_transformer() Float {
         </div>
         <div class="callout">
           <strong>Compile-time shape failure (<code>examples/showcase/bad_nn_shape.taut</code>)</strong>
-          <p>Change <code>Matrix[8, 2]</code> to <code>Matrix[6, 2]</code> in <code>x @ w</code> and <code>taut check</code> rejects it statically in L0: <code>error[E0440]: precondition requires of Matrix[4, 8].matmul violated — disjoint intervals [8..=8] == [6..=6]</code>.</p>
+          <p>Change <code>Matrix[8, 2]</code> to <code>Matrix[6, 2]</code> in <code>x @ w</code>, or plug <code>nn.Linear(6, 2)</code> after a <code>d_model=4</code> <code>TransformerEncoderLayer</code>, and <code>taut check</code> rejects both statically before runtime: <code>error[E0440]</code>.</p>
         </div>
       </section>
 
@@ -396,44 +393,23 @@ pub fn train_transformer() Float {
         <p>Compose PyTorch/Candle-style GPU modules (<code>GpuModule</code>, <code>Sequential</code>, <code>VarBuilder</code>, <code>RMSNorm</code>, <code>PagedGQAAttn</code>, <code>SwiGLUMLP</code>, <code>LoRALinear</code>, <code>LlamaModel</code>) over zero-copy mmap'd GGUF weights (<a href="https://github.com/taut-lang/taut/blob/main/apps/taut-ai-bench/pure_taut/gpu_nn.taut"><code>gpu_nn.taut</code></a>, <a href="https://github.com/taut-lang/taut/blob/main/apps/taut-ai-bench/pure_taut/pure_vllm.taut"><code>pure_vllm.taut</code></a>) — and pair them with declarative <code>@gpu_graph</code> FP16 AdamW and verified reverse-mode VJP training (<a href="https://github.com/taut-lang/taut/blob/main/std/nn/train.taut"><code>std/nn/train.taut</code></a>).</p>
         <div class="command-card">
           <div class="command-header">
-            <span>llama_block_and_lora.taut (excerpt from <code>apps/taut-ai-bench/pure_taut/gpu_nn.taut</code>)</span>
+            <span>pure_taut_llm.taut (<code>std/ai/llm.taut</code> — 100% Pure-Taut Metal / CUDA GGUF inference)</span>
             <div style="display:flex;gap:.45rem;">
               <a class="term-btn" href="../ai-demo/">Try Live Browser AI Demo &rarr;</a>
               <button class="copy-button" type="button" data-copy="cb-10a" hidden>Copy</button>
             </div>
           </div>
-          <pre><code id="cb-10a" data-lang="taut">pub record LlamaBlock {
-    attn_norm RMSNorm
-    attn      PagedGQAAttn
-    ffn_norm  RMSNorm
-    mlp       SwiGLUMLP
-}
+          <pre><code id="cb-10a" data-lang="taut" data-taut="no_run">import std.ai.llm
+import std.os.io
 
-impl GpuModule for LlamaBlock {
-    fn forward(self, inout ctx GpuContext, x GpuTensor) GpuTensor {
-        let mark = ctx.arena.mark()
-        let h = self.attn_norm.forward(ctx, x)
-        let _ = self.attn.forward_add(ctx, h, x)   // fused GQA + residual add
-        ctx.arena.rewind(mark)
-        let f = self.ffn_norm.forward(ctx, x)
-        let _ = self.mlp.forward_add(ctx, f, x)    // fused SwiGLU + residual add
-        ctx.arena.rewind(mark)
-        x
-    }
-}
-
-// PEFT / Unsloth-style low-rank adapter wrapper (`Y = base(X) + scale * ((X @ A^T) @ B^T)`)
-pub record LoRALinear {
-    base   Linear
-    lora_a Linear
-    lora_b Linear
-    scale  Float
-}
-
-// Zero-copy mmap GGUF -&gt; Candle-style VarBuilder -&gt; Sequential(16 x LlamaBlock)
-// let vb    = VarBuilder.from_gguf(mmap_buf, meta)
-// let model = LlamaModel.load(vb, meta)?
-// model.forward_argmax(ctx, x_in, logits_dst, true)</code></pre>
+// 100% Pure-Taut GPU LLM inference (Q4_0/Q4_1/Q6_K/Q8_0, 415+ tok/s on M4 Max):
+pub fn run_local_llm(gguf_path Text, prompt Text) Result[Int, Text] {
+    let model = llm.LLM.load(gguf_path, max_ctx=2048)?
+    let out   = model.generate(prompt, max_tokens=64, temperature=0.7, top_p=0.9)
+    io.println(out.text)
+    model.free()
+    Ok(len(out.tokens))
+}</code></pre>
         </div>
 
         <div class="command-card">
@@ -443,34 +419,32 @@ pub record LoRALinear {
           </div>
           <pre><code id="cb-10b" data-lang="taut">import std.core.types
 import std.gpu.tensor
-import std.nn.tensor
-import std.nn.optim
-import std.nn.train
+import std.nn as nn
 
 // Declarative GPU training op: master-weight-free FP16 AdamW with Philox stochastic rounding
 @gpu_graph("tensor_dataflow")
 pub pure fn llm_adamw_fp16(
-    p Matrix[1024, 4096, DType = Float16],
-    g Matrix[1024, 4096, DType = Float16],
-    m Matrix[1024, 4096, DType = Float16],
-    v Matrix[1024, 4096, DType = Float16],
-) Matrix[1024, 4096, DType = Float16] {
-    tg_adamw_step(p, g, m, v)
+    p tensor.Matrix[1024, 4096, DType = Float16],
+    g tensor.Matrix[1024, 4096, DType = Float16],
+    m tensor.Matrix[1024, 4096, DType = Float16],
+    v tensor.Matrix[1024, 4096, DType = Float16],
+) tensor.Matrix[1024, 4096, DType = Float16] {
+    tensor.tg_adamw_step(p, g, m, v)
 }
 
 // Verified RMSNorm AMP training step: stateless RNG recomputation + analytical VJP + overflow skip
-pub pure fn run_rmsnorm_train_step() Result[TrainStepReceipt, Text] {
+pub pure fn run_rmsnorm_train_step() Result[nn.TrainStepReceipt, Text] {
     let x      = [1.0, -0.5, 0.25, 0.75]
     let target = [0.5, -0.5, 0.5,  0.5]
     var weight = [1.0, 1.0, 1.0, 1.0]
-    var adam   = adamw_state_new(4)
+    var adam   = nn.adamw_state_new(4)
     var scale  = 1024.0
-    var batches NonNegative = 0
-    var steps   NonNegative = 0
-    rmsnorm_amp_train_step(
+    var batches types.NonNegative = 0
+    var steps   types.NonNegative = 0
+    nn.rmsnorm_amp_train_step(
         x, target, 1, 4, 0.00001,
         weight, adam, scale, batches, steps,
-        rng_key_new(42), 0.9, 0.01, false,
+        nn.rng_key_new(42), 0.9, 0.01, false,
     )
 }</code></pre>
         </div>
@@ -484,15 +458,13 @@ pub pure fn run_rmsnorm_train_step() Result[TrainStepReceipt, Text] {
             <span>python_interop.taut</span>
             <button class="copy-button" type="button" data-copy="cb-11" hidden>Copy</button>
           </div>
-          <pre><code id="cb-11" data-lang="taut">import std.core.types
-import std.os.io
-import std.text.text
+          <pre><code id="cb-11" data-lang="taut" data-taut="no_run">import std.os.io
 import std.interop.python
 
 // Native LLVM-compiled Taut method injected directly onto a Python subclass!
 @export
 pub fn taut_fast_score(py_self Int, x Int, y Int) Int {
-    let self_obj = PyObj { handle = py_self }
+    let self_obj = python.PyObj { handle = py_self }
     let mult_obj = self_obj.attr("multiplier")
     let mult = mult_obj.to_int()
     mult_obj.drop()
@@ -500,24 +472,24 @@ pub fn taut_fast_score(py_self Int, x Int, y Int) Int {
 }
 
 pub fn main() Int {
-    assert py_init()
+    assert python.py_init()
 
     // 1. Import &amp; call any Python module (math, numpy, torch...) — zero linker flags
-    let math_mod = py_import("math")
-    let arg = py_float(144.0)
+    let math_mod = python.py_import("math")
+    let arg = python.py_float(144.0)
     let res = math_mod.method1("sqrt", arg)
-    println("math.sqrt(144.0) = " ++ float_to_text(res.to_float()))
+    io.println("math.sqrt(144.0) = " ++ float_to_text(res.to_float()))
     res.drop()
     arg.drop()
     math_mod.drop()
 
     // 2. Zero-copy memoryview: share Taut Float32 buffer directly with Python / NumPy
     var buf List[Float32] = [1.5 as Float32, 2.5 as Float32, 3.5 as Float32, 4.5 as Float32]
-    let mv = py_memoryview_from_f32_list(buf, true)
-    let _ = py_set_global("taut_mv", mv)
+    let mv = python.py_memoryview_from_f32_list(buf, true)
+    python.py_set_global("taut_mv", mv)
     // Python (or np.frombuffer(taut_mv, dtype=np.float32)) mutates Taut memory in-place!
-    let _ = py_exec("import struct; struct.pack_into('f', taut_mv, 8, 99.25)")
-    println("Taut sees in-place edit: buf[2] = " ++ float_to_text(buf[2] as Float))
+    python.py_exec("import struct; struct.pack_into('f', taut_mv, 8, 99.25)")
+    io.println("Taut sees in-place edit: buf[2] = " ++ float_to_text(buf[2] as Float))
     mv.drop()
     0
 }</code></pre>

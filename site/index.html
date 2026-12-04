@@ -231,38 +231,37 @@ for _ in range(25):
 
               <div class="command-card">
                 <div class="command-header">
-                  <span>Taut <code>std/nn</code> &mdash; static shape proofs + value-semantic autograd</span>
+                  <span>Taut <code>std/nn</code> &mdash; static shape proofs + PyTorch-style autograd</span>
                   <span class="badge badge-ok">Verified L0/L1</span>
                 </div>
-                <pre><code data-lang="taut">import std.nn.tensor
-import std.nn.module
-import std.nn.optim
+                <pre><code data-lang="taut" data-taut="no_run">import std.gpu.tensor
+import std.nn as nn
 
 // Changing Matrix[8, 2] -&gt; Matrix[6, 2] fails AT COMPILE TIME (E0440)!
-pub pure fn verified_proj(x Matrix[4, 8], w Matrix[8, 2]) Tensor2D {
-    nn_matmul_verified(x, w)
+pub pure fn verified_proj(x tensor.Matrix[4, 8], w tensor.Matrix[8, 2]) tensor.Matrix[4, 2] {
+    x @ w
 }
 
-var blk    = TransformerBlock.new(4, 8, 17)
-var head   = Linear.new(4, 2, 71)
-var st_blk = transformer_adam_new(blk)
-var st_h   = linear_adam_new(head)
-
-while ep &lt; 25 {
-    var tape = tape_new()
-    let x_id = tape_leaf(tape, 3, 4, seq)
-    let tids = blk.forward(tape, x_id)
-    let hids = head.forward(tape, tids.out_id)
-    let loss = tape_cross_entropy(tape, hids.out_id, targets)
-    tape_backward(tape, loss)
-    transformer_adam_step(blk, st_blk, tape, tids, 0.05, 0.001)
-    linear_adam_step(head, st_h, tape, hids, 0.05, 0.001)
-    ep += 1
+pub fn train_transformer(data List[Float], targets List[Int])
+    requires len(data) == 12 &amp;&amp; len(targets) == 3
+{
+    let seq  = nn.tensor(3, 4, data)
+    let blk  = nn.TransformerEncoderLayer(d_model=4, dim_feedforward=8, seed=17)
+    let head = nn.Linear(4, 2, seed=71)   // nn.Linear(6, 2) fails statically (E0440)!
+    var opt  = nn.AdamW(blk.parameters() + head.parameters(), lr=0.05, weight_decay=0.001)
+    var ep   = 0
+    while ep &lt; 25 {
+        opt.zero_grad()
+        let loss = nn.cross_entropy(head(blk(seq)), targets)
+        loss.backward()
+        opt.step()
+        ep += 1
+    }
 }</code></pre>
               </div>
             </div>
             <div class="compare-foot">
-              <span>Negative control: passing <code>Matrix[6, 2]</code> fails statically with <code>error[E0440]: disjoint intervals [8..=8] == [6..=6]</code>.</span>
+              <span>Negative control: passing <code>Matrix[6, 2]</code> to <code>x @ w</code> or wiring <code>nn.Linear(6, 2)</code> after <code>d_model=4</code> fails statically with <code>error[E0440]</code>.</span>
               <a href="./cookbook/#pytorch-nn">Full PyTorch &rarr; std/nn recipe &rarr;</a>
             </div>
           </div>
@@ -271,34 +270,20 @@ while ep &lt; 25 {
             <div class="compare-grid">
               <div class="command-card">
                 <div class="command-header">
-                  <span>Llama-3 Inference &amp; LoRA (<code>gpu_nn.taut</code>)</span>
-                  <span class="badge badge-info">612.9 tok/s (B=16)</span>
+                  <span>100% Pure-Taut LLM Inference (<code>std/ai/llm.taut</code>)</span>
+                  <span class="badge badge-ok">415+ tok/s Q4_0</span>
                 </div>
-                <pre><code data-lang="taut">// Composable PyTorch/Candle-style GpuModule blocks on Metal
-pub record LlamaBlock {
-    attn_norm RMSNorm
-    attn      PagedGQAAttn
-    ffn_norm  RMSNorm
-    mlp       SwiGLUMLP
-}
+                <pre><code data-lang="taut" data-taut="no_run">import std.ai.llm
+import std.os.io
 
-impl GpuModule for LlamaBlock {
-    fn forward(self, inout ctx GpuContext, x GpuTensor) GpuTensor {
-        let mark = ctx.arena.mark()
-        let h = self.attn_norm.forward(ctx, x)
-        let _ = self.attn.forward_add(ctx, h, x)  // fused GQA + residual
-        ctx.arena.rewind(mark)
-        let f = self.ffn_norm.forward(ctx, x)
-        let _ = self.mlp.forward_add(ctx, f, x)   // SwiGLU + residual
-        ctx.arena.rewind(mark)
-        x
-    }
-}
-
-// Zero-copy mmap GGUF -&gt; Sequential(16 x LlamaBlock) + LoRALinear
-let vb    = VarBuilder.from_gguf(mmap_buf, meta)
-let model = LlamaModel.load(vb, meta)?
-model.forward_argmax(ctx, x_in, logits_dst, true)</code></pre>
+// Zero AI C/ObjC shims: GGUF Q4_0/Q4_1/Q6_K/Q8_0 kernels written in Pure Taut!
+pub fn run_local_llm(gguf_path Text, prompt Text) Result[Int, Text] {
+    let model = llm.LLM.load(gguf_path, max_ctx=2048)?
+    let out   = model.generate(prompt, max_tokens=64, temperature=0.7, top_p=0.9)
+    io.println(out.text)
+    model.free()
+    Ok(len(out.tokens))
+}</code></pre>
               </div>
 
               <div class="command-card">
@@ -306,25 +291,33 @@ model.forward_argmax(ctx, x_in, logits_dst, true)</code></pre>
                   <span>LLM Training: <code>@gpu_graph</code> FP16 AdamW &amp; Verified VJP</span>
                   <span class="badge badge-ok">std/nn/train.taut</span>
                 </div>
-                <pre><code data-lang="taut">import std.nn.train
+                <pre><code data-lang="taut" data-taut="no_run">import std.core.types
+import std.gpu.tensor
+import std.nn as nn
 
 // Declarative GPU training graph (Philox SR FP16 AdamW, -50% VRAM)
 @gpu_graph("tensor_dataflow")
 pub pure fn llm_adamw_fp16(
-    p Matrix[1024, 4096, DType = Float16],
-    g Matrix[1024, 4096, DType = Float16],
-    m Matrix[1024, 4096, DType = Float16],
-    v Matrix[1024, 4096, DType = Float16],
-) Matrix[1024, 4096, DType = Float16] {
-    tg_adamw_step(p, g, m, v)
+    p tensor.Matrix[1024, 4096, DType = Float16],
+    g tensor.Matrix[1024, 4096, DType = Float16],
+    m tensor.Matrix[1024, 4096, DType = Float16],
+    v tensor.Matrix[1024, 4096, DType = Float16],
+) tensor.Matrix[1024, 4096, DType = Float16] {
+    tensor.tg_adamw_step(p, g, m, v)
 }
 
 // Analytical RMSNorm reverse VJP + stateless RNG recomputation + overflow skip
-rmsnorm_amp_train_step(
-    x, target, 1, 4, 0.00001,
-    weight, adam, scale, batches, steps,
-    rng_key_new(42), 0.9, 0.01, false,
-)</code></pre>
+pub pure fn run_step() Result[nn.TrainStepReceipt, Text] {
+    var w = [1.0, 1.0, 1.0, 1.0]
+    var adam = nn.adamw_state_new(4)
+    var scale = 1024.0
+    var b types.NonNegative = 0
+    var s types.NonNegative = 0
+    nn.rmsnorm_amp_train_step(
+        [1.0, -0.5, 0.25, 0.75], [0.5, -0.5, 0.5, 0.5], 1, 4, 0.00001,
+        w, adam, scale, b, s, nn.rng_key_new(42), 0.9, 0.01, false,
+    )
+}</code></pre>
               </div>
             </div>
             <div class="compare-foot">
@@ -343,23 +336,23 @@ rmsnorm_amp_train_step(
                   <span>Call Python &amp; Zero-Copy <code>memoryview</code> (Zero Link Flags)</span>
                   <span class="badge badge-ok">std/interop/python.taut</span>
                 </div>
-                <pre><code data-lang="taut">import std.interop.python
+                <pre><code data-lang="taut" data-taut="no_run">import std.interop.python
 
 pub fn main() Int {
-    assert py_init()
+    assert python.py_init()
 
     // 1. Dynamically import math / numpy / torch at runtime
-    let math_mod = py_import("math")
-    let arg = py_float(144.0)
+    let math_mod = python.py_import("math")
+    let arg = python.py_float(144.0)
     let res = math_mod.method1("sqrt", arg)
-    println(float_to_text(res.to_float()))   // 12.0
+    print(res.to_float())   // 12.0
 
     // 2. Zero-copy buffer sharing with Python / NumPy
     var buf List[Float32] = [1.5 as Float32, 2.5 as Float32, 3.5 as Float32, 4.5 as Float32]
-    let mv = py_memoryview_from_f32_list(buf, true)
-    let _ = py_set_global("taut_mv", mv)
+    let mv = python.py_memoryview_from_f32_list(buf, true)
+    python.py_set_global("taut_mv", mv)
     // Python mutates Taut memory in-place (zero bytes copied!)
-    let _ = py_exec("import struct; struct.pack_into('f', taut_mv, 8, 99.25)")
+    python.py_exec("import struct; struct.pack_into('f', taut_mv, 8, 99.25)")
     assert (buf[2] as Float) &gt; 99.2
     0
 }</code></pre>
@@ -370,10 +363,12 @@ pub fn main() Int {
                   <span>Subclass Python Classes with Native LLVM Taut Methods</span>
                   <span class="badge badge-info">Native @export</span>
                 </div>
-                <pre><code data-lang="taut">// Compiled by LLVM to native machine code, attached to a Python class!
+                <pre><code data-lang="taut" data-taut="no_run">import std.interop.python
+
+// Compiled by LLVM to native machine code, attached to a Python class!
 @export
 pub fn taut_fast_score(py_self Int, x Int, y Int) Int {
-    let self_obj = PyObj { handle = py_self }
+    let self_obj = python.PyObj { handle = py_self }
     let mult_obj = self_obj.attr("multiplier")
     let mult = mult_obj.to_int()
     mult_obj.drop()
@@ -381,10 +376,13 @@ pub fn taut_fast_score(py_self Int, x Int, y Int) Int {
 }
 
 // Create a live Python subclass &amp; bind native Taut method:
-let base_cls = py_eval("BaseStrategy")
-let sub_cls  = py_subclass(base_cls, "TautAccelStrategy")
-let _ = sub_cls.attach_exported_method("fast_score", "taut_fast_score", 3)
-// Python callers run `TautAccelStrategy('BTC', 3).fast_score(5, 12)` -&gt; 507</code></pre>
+pub fn attach_taut_method() {
+    let base_cls = python.py_eval("BaseStrategy")
+    let sub_cls  = python.py_subclass(base_cls, "TautAccelStrategy")
+    sub_cls.attach_exported_method("fast_score", "taut_fast_score", 3)
+    sub_cls.drop()
+    base_cls.drop()
+}</code></pre>
               </div>
             </div>
             <div class="compare-foot">
@@ -576,8 +574,8 @@ pure fn remaining(used Percent) Percent { 100 - used }</code></pre>
               <h3>Executable Model Checking</h3>
               <p>Exhaustively verify concurrency, crashes, <code>WF</code>/<code>SF</code> liveness, and erased <code>ghost</code> history on production MIR.</p>
             </div>
-            <pre class="ladder-snippet"><code data-lang="taut">ghost ever_settled Bool  // 0 B runtime, checked by E0703
-@model_check(init = init_safe, invariants = [safe_inv])</code></pre>
+            <pre class="ladder-snippet"><code data-lang="taut" data-taut="no_run">pub record Ledger { balance Int, ghost ever_settled Bool } // 0 B runtime, E0703
+pub pure fn safe_inv(l Ledger) Bool { l.balance &gt;= 0 }</code></pre>
           </article>
 
           <article class="ladder-step">
@@ -586,8 +584,8 @@ pure fn remaining(used Percent) Percent { 100 - used }</code></pre>
               <h3>Verified Kernels &amp; Proof Certificates</h3>
               <p>Prove GPU write-disjointness, constant-space <code>@fip</code> reuse, and independently replay <code>.smt2</code> proofs.</p>
             </div>
-            <pre class="ladder-snippet"><code data-lang="taut">@kernel(grid_x = 8, group_x = 4)
-pub fn saxpy(x List[Float32], inout out List[Float32])</code></pre>
+            <pre class="ladder-snippet"><code data-lang="taut" data-taut="no_run">@kernel(grid_x = 8, grid_y = 1, grid_z = 1, group_x = 4, group_y = 1, group_z = 1)
+pub fn saxpy(x List[Float32], inout out List[Float32]) { out[gpu_global_id_x()] = x[gpu_global_id_x()] }</code></pre>
           </article>
         </div>
       </div>
