@@ -3,6 +3,8 @@ name: Deploy Taut Site
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '0 */6 * * *'
   workflow_dispatch:
     inputs:
       ref:
@@ -32,13 +34,30 @@ jobs:
         if: github.event_name == 'push'
         uses: actions/checkout@v4
 
-      - name: Checkout latest site/ from taut-lang/taut
+      - name: Checkout taut-lang/taut (scheduled / dispatch live rebuild)
         if: github.event_name != 'push'
         uses: actions/checkout@v4
         with:
           repository: taut-lang/taut
           ref: ${{ inputs.ref || 'main' }}
-          sparse-checkout: site
+
+      - name: Install Rust stable + wasm32 target (live rebuild)
+        if: github.event_name != 'push'
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Rust WASM build
+        if: github.event_name != 'push'
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ghio-wasm-playground-ubuntu-latest
+
+      - name: Auto-generate site sections & rebuild taut_playground.wasm from taut@main
+        if: github.event_name != 'push'
+        run: |
+          python3 scripts/sync_site.py
+          bash scripts/build_wasm_playground.sh
 
       - name: Stamp content-hash cache-busting version on static assets
         run: |
@@ -54,7 +73,7 @@ jobs:
           v = h.hexdigest()[:10]
           print(f"Asset content hash: {v}")
 
-          pat = re.compile(r'((?:\.\.?/)+(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.(?:js|css|wasm))(?=["\'])')
+          pat = re.compile(r'((?:\.\.?/)+(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.(?:js|css|wasm|svg))(?=["\'])')
           for p in sorted(root.rglob("*")):
               if p.suffix in (".html", ".js"):
                   txt = p.read_text(encoding="utf-8")
