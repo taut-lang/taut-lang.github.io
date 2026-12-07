@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: 'Branch or tag in taut-lang/taut to deploy (leave empty to deploy main)'
+        description: 'Branch, tag, or commit SHA in taut-lang/taut to deploy (leave empty to deploy main)'
         required: false
         default: 'main'
   repository_dispatch:
@@ -24,35 +24,51 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - name: Checkout local snapshot (push trigger)
-        if: github.event_name == 'push'
-        uses: actions/checkout@v4
-
-      - name: Checkout taut-lang/taut (scheduled / dispatch live rebuild)
-        if: github.event_name != 'push'
+      - name: Checkout taut-lang/taut source
         uses: actions/checkout@v4
         with:
           repository: taut-lang/taut
           ref: ${{ inputs.ref || 'main' }}
 
-      - name: Install Rust stable + wasm32 target (live rebuild)
-        if: github.event_name != 'push'
+      - name: Install Rust stable + wasm32 target
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
 
-      - name: Cache Rust WASM build
-        if: github.event_name != 'push'
+      - name: Install Z3, LLVM/Clang, LLD & Binaryen (wasm-opt)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y z3 clang llvm lld binaryen libsqlite3-dev libssl-dev libcurl4-openssl-dev
+
+      - name: Cache Rust build
         uses: Swatinem/rust-cache@v2
         with:
-          key: ghio-wasm-playground-ubuntu-latest
+          key: ghio-full-site-ubuntu-latest
 
-      - name: Auto-generate site sections & rebuild taut_playground.wasm from taut@main
-        if: github.event_name != 'push'
+      - name: Build release taut compiler & compile Browser AI Demo (Wasm32 + WGSL) fresh
+        run: |
+          cargo build --release --bin taut
+          bash scripts/build_site_ai_demo.sh
+
+      - name: Auto-generate site sections & rebuild taut_playground.wasm fresh (wasm-opt -Oz)
         run: |
           python3 scripts/sync_site.py
           bash scripts/build_wasm_playground.sh
+
+      - name: Verify built Playground WASM & Browser AI Demo artifacts
+        run: |
+          test -s site/playground/taut_playground.wasm
+          test -s site/ai-demo/taut_ai_engine.wasm
+          test -s site/ai-demo/taut_ai_kernels.wgsl
+          node --input-type=module -e '
+            import fs from "node:fs";
+            import { loadTautWasm } from "./site/ai-demo/taut_ai_engine.mjs";
+            const eng = await loadTautWasm(fs.readFileSync("site/ai-demo/taut_ai_engine.wasm"));
+            if (eng.liveObjects() !== 0) throw new Error("Expected liveObjects=0");
+            console.log("AI Demo WASM verified fresh:", fs.statSync("site/ai-demo/taut_ai_engine.wasm").size, "B");
+          '
 
       - name: Stamp content-hash cache-busting version on static assets
         run: |
