@@ -1,667 +1,472 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Taut is a zero-GC systems, GPU, and AI programming language with progressive formal verification: refinement types, executable StateMachine model checking, ghost non-interference, and a single verified compiler from Cranelift JIT to LLVM AOT and Metal/CUDA/Vulkan/ROCm.">
-  <meta name="theme-color" content="#f8f7f3">
-  <title>Taut — Code-as-Verification Systems, GPU &amp; AI Language</title>
-  <link rel="icon" href="./mark.png" type="image/png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var s = localStorage.getItem("taut-color-scheme");
+      if (s === "light" || s === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch (e) {}
+  </script>
+  <meta name="description" content="Taut-Lang Ecosystem — The formally verified systems toolchain spanning the Taut language, Kova zero-LLVM backend, Plumb Go compiler, Anvil C/C++ compiler, p9ir Plan 9 assembler translator, WasmVM 3.0 runtime, and Spindle Python roadmap.">
+  <link rel="canonical" href="https://taut-lang.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Taut-Lang Ecosystem">
+  <meta property="og:title" content="Taut-Lang — The Formally Verified Systems Toolchain">
+  <meta property="og:description" content="Zero-GC MVS systems language, zero-LLVM formally verified Kova backend, and pure-Taut language compilers built on shared verification and MIR infrastructure.">
+  <meta property="og:url" content="https://taut-lang.github.io/">
+  <title>Taut-Lang — The Formally Verified Systems Toolchain</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
-  <script src="./site.js" defer></script>
-  <script src="./playground/wasm-client.js" defer></script>
-  <script src="./playground/presets.js" defer></script>
+  <script src="./portal.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main-heading">Skip to content</a>
+
   <header class="site-header">
-    <nav class="container topbar" aria-label="Main navigation">
-      <a class="brand" href="./" aria-label="Taut home"><span class="brand-mark" aria-hidden="true"></span>Taut</a>
-      <ul class="nav-links">
-        <li><a href="./" aria-current="page">Overview</a></li>
-        <li><a href="./guide/">Guide</a></li>
-        <li><a href="./spec/">Spec</a></li>
-        <li><a href="./cookbook/">Cookbook</a></li>
-        <li><a href="./stdlib/">Stdlib</a></li>
-        <li><a href="./references/">References</a></li>
-        <li><a href="./ai-demo/">AI Demo</a></li>
-        <li><a class="nav-pill" href="./playground/">Playground</a></li>
-        <li><a class="nav-repo" href="https://github.com/taut-lang/taut">GitHub</a></li>
-      </ul>
-      <button class="nav-toggle" type="button" popovertarget="site-menu" aria-label="Open navigation menu">Menu</button>
-    </nav>
-    <div id="site-menu" class="nav-drawer" popover="auto">
-      <ul class="nav-drawer-list">
-        <li><a href="./" aria-current="page">Overview</a></li>
-        <li><a href="./guide/">Guide</a></li>
-        <li><a href="./spec/">Language Spec</a></li>
-        <li><a href="./cookbook/">Cookbook</a></li>
-        <li><a href="./stdlib/">Standard Library</a></li>
-        <li><a href="./references/">References</a></li>
-        <li><a href="./ai-demo/">Live AI Demo</a></li>
-        <li><a href="./playground/">Playground</a></li>
-        <li><a href="https://github.com/taut-lang/taut">GitHub Repository</a></li>
-      </ul>
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Taut-Lang</span>
+      </a>
+
+      <div class="header-controls">
+        <nav class="site-nav" aria-label="Primary">
+          <button
+            class="menu-button"
+            type="button"
+            popovertarget="site-menu"
+            popovertargetaction="toggle"
+            aria-controls="site-menu"
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M2 4h12M2 8h12M2 12h12"/>
+            </svg>
+            <span>Menu</span>
+          </button>
+
+          <ul id="site-menu" class="site-menu" popover="auto">
+            <li><a href="./" aria-current="page">Ecosystem</a></li>
+            <li><a href="/taut/">Taut</a></li>
+            <li><a href="/kova/">Kova</a></li>
+            <li><a href="https://github.com/taut-lang/plumb">Plumb</a></li>
+            <li><a href="https://github.com/taut-lang/anvil">Anvil</a></li>
+            <li><a href="https://github.com/taut-lang/p9ir">p9ir</a></li>
+            <li><a href="https://github.com/taut-lang/wasmvm">WasmVM</a></li>
+            <li><a href="#spindle">Spindle</a></li>
+            <li><a class="nav-repo" href="https://github.com/taut-lang">GitHub</a></li>
+          </ul>
+        </nav>
+
+        <button class="theme-toggle" id="theme-toggle" type="button">
+          <span class="theme-opt-dark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <span class="visually-hidden">Switch to dark theme</span>
+          </span>
+          <span class="theme-opt-light">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span class="visually-hidden">Switch to light theme</span>
+          </span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main id="main">
+  <main>
     <section class="hero">
       <div class="container hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">Code-as-Verification Systems Language</p>
-          <h1>Ordinary code.<br>Machine-checked<br><em>before runtime.</em></h1>
-          <p class="hero-summary">Taut unifies zero-GC systems performance, single-source GPU kernels, and progressive formal verification in one compiler. Write clean everyday code with zero extra ceremony — then opt into refinement types, executable <code>StateMachine</code> model checking, and erased <code>ghost</code> proofs on the exact same MIR that compiles to native machine code.</p>
-          <p class="hero-etymology"><strong>Why <em>Taut</em>?</strong> <em>Tight, zero-slack execution</em> (no GC, C-class speed) &mdash; and short for <em>tautology</em> (invariants proved true in every reachable state).</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="./playground/">Try Playground</a>
-            <a class="button button-secondary" href="./guide/">Get Started</a>
-            <a class="button button-ghost" href="./spec/">Language Spec</a>
-          </div>
-          <p class="hero-meta">
-            MIT licensed <span class="dot" aria-hidden="true"></span>
-            Stage-3/4 self-hosted (0% Rust fixed-point) <span class="dot" aria-hidden="true"></span>
-            Interactive browser Playground
+        <p class="eyebrow">Taut-Lang Ecosystem &middot; Open-Source Verified Systems Infrastructure</p>
+        <h1 id="main-heading" tabindex="-1">Taut-Lang &mdash; <em>The Formally Verified</em> Systems Toolchain</h1>
+        <p class="hero-summary">
+          A cohesive stack of languages, compilers, and runtimes built in pure Taut on shared formal verification and a zero-LLVM native backend &mdash; pairing Mutable Value Semantics, built-in SMT/Lean 4 proofs, and direct native code generation.
+        </p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="/taut/">Explore Taut Language</a>
+          <a class="button button-secondary" href="/taut/playground/">Try Browser Playground</a>
+          <a class="button button-secondary" href="/kova/">Explore Kova Backend</a>
+          <a class="button button-ghost" href="#architecture">View Architecture</a>
+        </div>
+        <p class="hero-meta">
+          <span>Zero-GC MVS + Perceus</span>
+          <span class="dot" aria-hidden="true"></span>
+          <span>L0 / Z3 SMT / Source-DPOR / Lean 4</span>
+          <span class="dot" aria-hidden="true"></span>
+          <span>Zero-LLVM Kova Backend (~4.5 MB)</span>
+          <span class="dot" aria-hidden="true"></span>
+          <span>MIT Licensed</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-surface" id="architecture">
+      <div class="container">
+        <div class="section-intro">
+          <h2>Full-Stack Verified Architecture</h2>
+          <p>
+            Every frontend compiles through shared typed verification and compact intermediate representations into Kova&rsquo;s native SSA backend &mdash; with zero LLVM dependency on the native path and explicit per-layer verification receipts.
           </p>
         </div>
 
-        <div class="demo" id="hero-demo" data-hero-demo>
-          <div class="demo-tabs" role="tablist" aria-label="Orthogonal capability examples">
-            <button type="button" role="tab" aria-selected="true" data-hero-tab="refinements">Refinements</button>
-            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-hero-tab="zero-annot-safety">0-Annot. Safety</button>
-            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-hero-tab="state-machine">StateMachine + ghost</button>
-            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-hero-tab="ghost-leak">E0703 Non-Interference</button>
-            <button type="button" role="tab" aria-selected="false" tabindex="-1" data-hero-tab="liveness-fairness">WF vs SF Liveness</button>
+        <figure class="arch-figure">
+          <div class="arch-svg-wrap">
+            <svg class="arch-svg" viewBox="0 0 1000 500" role="img" aria-labelledby="arch-svg-title arch-svg-desc">
+              <title id="arch-svg-title">Taut-Lang Full-Stack Ecosystem Architecture</title>
+              <desc id="arch-svg-desc">Four-layer stack diagram: Layer 1 contains Languages and Frontends (Taut, Plumb for Go, Anvil for C/C++, p9ir for Plan 9 assembly, WasmVM for WebAssembly 3.0, and Spindle planned for Python). They flow into Layer 2 (Taut Verification and MIR), which lowers into Layer 3 (Kova Backend with zero LLVM, always-on Track-C clobber verifier, and 3,376+ Lean 4 theorems), targeting Layer 4 (Native CPU targets and GPUs).</desc>
+
+              <defs>
+                <marker id="arrow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" class="svg-arrowhead"/>
+                </marker>
+              </defs>
+
+              <!-- Layer 1: Languages & Frontends -->
+              <rect x="16" y="16" width="968" height="122" rx="12" class="svg-layer-bg"/>
+              <text x="34" y="40" class="svg-label">1. Languages &amp; Frontends</text>
+
+              <g>
+                <rect x="34" y="52" width="144" height="70" rx="8" class="svg-card svg-card-accent"/>
+                <text x="106" y="80" text-anchor="middle" class="svg-title">Taut</text>
+                <text x="106" y="100" text-anchor="middle" class="svg-sub">MVS · GPU · Proofs</text>
+              </g>
+
+              <g>
+                <rect x="192" y="52" width="144" height="70" rx="8" class="svg-card"/>
+                <text x="264" y="80" text-anchor="middle" class="svg-title">Plumb [Go]</text>
+                <text x="264" y="100" text-anchor="middle" class="svg-sub">Go 1.24–1.28 · M4</text>
+              </g>
+
+              <g>
+                <rect x="350" y="52" width="144" height="70" rx="8" class="svg-card"/>
+                <text x="422" y="80" text-anchor="middle" class="svg-title">Anvil [C/C++]</text>
+                <text x="422" y="100" text-anchor="middle" class="svg-sub">C89–23 · C++17 · M2</text>
+              </g>
+
+              <g>
+                <rect x="508" y="52" width="144" height="70" rx="8" class="svg-card"/>
+                <text x="580" y="80" text-anchor="middle" class="svg-title">p9ir [Plan 9]</text>
+                <text x="580" y="100" text-anchor="middle" class="svg-sub">.s → KIR · 173 TV</text>
+              </g>
+
+              <g>
+                <rect x="666" y="52" width="144" height="70" rx="8" class="svg-card"/>
+                <text x="738" y="80" text-anchor="middle" class="svg-title">WasmVM</text>
+                <text x="738" y="100" text-anchor="middle" class="svg-sub">Wasm 3.0 · WASI P1–P3</text>
+              </g>
+
+              <g>
+                <rect x="824" y="52" width="142" height="70" rx="8" class="svg-card svg-card-planned"/>
+                <text x="895" y="80" text-anchor="middle" class="svg-title">Spindle [Python]</text>
+                <text x="895" y="100" text-anchor="middle" class="svg-sub">Planned · 3.13t/3.14t</text>
+              </g>
+
+              <!-- Flow arrows 1 -> 2 -->
+              <line x1="264" y1="138" x2="264" y2="170" class="svg-arrow" marker-end="url(#arrow-head)"/>
+              <line x1="500" y1="138" x2="500" y2="170" class="svg-arrow" marker-end="url(#arrow-head)"/>
+              <line x1="738" y1="138" x2="738" y2="170" class="svg-arrow" marker-end="url(#arrow-head)"/>
+
+              <!-- Layer 2: Taut Verification & MIR -->
+              <rect x="16" y="174" width="968" height="92" rx="12" class="svg-card svg-card-accent"/>
+              <text x="36" y="200" class="svg-label">2. Core Verification &amp; Typed IR</text>
+              <text x="500" y="226" text-anchor="middle" class="svg-title">Taut Verification &amp; MIR</text>
+              <text x="500" y="248" text-anchor="middle" class="svg-sub">VerifiedHir · L0 Abstract Interpretation · L1 Z3 SMT · Source-DPOR · Lean 4 Bridge · Zero-GC Perceus MVS</text>
+
+              <!-- Flow arrow 2 -> 3 -->
+              <line x1="500" y1="266" x2="500" y2="298" class="svg-arrow" marker-end="url(#arrow-head)"/>
+
+              <!-- Layer 3: Kova Backend -->
+              <g>
+                <rect x="16" y="302" width="968" height="92" rx="12" class="svg-card-dark"/>
+                <text x="36" y="328" class="svg-dark-label">3. Native SSA Backend &amp; Built-In Linker</text>
+                <text x="500" y="354" text-anchor="middle" class="svg-dark-title">Kova Backend (Zero LLVM · ~4.5 MB · Track-C · Lean 4)</text>
+                <text x="500" y="376" text-anchor="middle" class="svg-dark-sub">16B Flat Arena KIR · Always-On Track-C Clobber Verifier · 3,376+ Lean 4 Theorems (0 sorry) · Native ELF/Mach-O/PE Linker</text>
+              </g>
+
+              <!-- Flow arrows 3 -> 4 -->
+              <line x1="264" y1="394" x2="264" y2="424" class="svg-arrow" marker-end="url(#arrow-head)"/>
+              <line x1="500" y1="394" x2="500" y2="424" class="svg-arrow" marker-end="url(#arrow-head)"/>
+              <line x1="738" y1="394" x2="738" y2="424" class="svg-arrow" marker-end="url(#arrow-head)"/>
+
+              <!-- Layer 4: Targets -->
+              <rect x="16" y="428" width="968" height="58" rx="12" class="svg-layer-bg"/>
+              <text x="36" y="451" class="svg-label">4. Native Targets &amp; GPUs</text>
+              <text x="500" y="472" text-anchor="middle" class="svg-sub">AArch64 (macOS / Linux / Win) · x86_64 · RISC-V 32/64GC · ARM32 Thumb-2 · Xtensa · Wasm32 · Metal / SPIR-V / CUDA / WGSL</text>
+            </svg>
           </div>
-          <div class="demo-header">
-            <span class="file-name"><span class="file-mark" aria-hidden="true"></span><span id="hero-filename">refinements.taut</span></span>
-            <div style="display:flex;gap:.45rem;flex-wrap:wrap;">
-              <button class="term-btn" type="button" id="hero-run-wasm">Verify live</button>
-              <a class="term-btn" id="hero-open-pg" href="./playground/#preset=refinements">Open in Playground &rarr;</a>
-            </div>
-          </div>
-          <div class="demo-source" role="region" aria-label="Interactive Taut code sample">
-            <pre><code id="hero-code"></code></pre>
-          </div>
-          <div class="demo-result">
-            <div class="demo-result-bar">
-              <code id="hero-cmd"><span class="prompt" aria-hidden="true">$</span> taut check refinements.taut</code>
-              <span class="badge badge-info" id="hero-wasm-pill" style="font-size:.74rem;">Compiler loading...</span>
-            </div>
-            <div class="result-output" id="hero-output" aria-live="polite">
-              <p><strong>PASS</strong> <span>Click <em>Verify live</em> to run the real Taut verifier right in your browser.</span></p>
-            </div>
-          </div>
-        </div>
+          <figcaption class="arch-caption">
+            <strong>Shared compilation spine:</strong> Plumb, Anvil, p9ir, and WasmVM are written in pure Taut, verified by Taut&rsquo;s contracts and static checks, and compiled natively via Kova (with LLVM available as a secondary escape hatch in Taut).
+          </figcaption>
+        </figure>
       </div>
     </section>
 
-    <section class="section section-white" id="pillars">
+    <section class="section section-bordered" id="projects">
       <div class="container">
         <div class="section-intro">
-          <h2>Five orthogonal capabilities, one unified core</h2>
-          <p>Adopt each capability independently — everyday code stays clean, and every layer compiles through one shared typed MIR.</p>
-        </div>
-        <div class="pillars-grid">
-          <article class="pillar-card">
-            <span class="language-token">where · requires · ensures</span>
-            <h3>1. Refinement Contracts</h3>
-            <p class="pillar-lead">Encode domain rules directly in types and catch violations before runtime.</p>
-            <ul class="pillar-points">
-              <li><strong>Zero-annotation safety</strong>: auto bounds elision (forward/countdown/offset) &amp; <code>nsw</code> overflow proofs</li>
-              <li>In-process zero-dep <strong><code>FarkasUnsat</code> proof kernel</strong> + Fail-Closed <strong>Z3 / cvc5</strong></li>
-              <li>Replayable <code>.smt2</code> certificates &amp; per-function LSP proof hover / sanitized counterexamples</li>
-            </ul>
-            <div class="card-foot">
-              <a href="./cookbook/#refinements">Recipe</a>
-              <a href="./playground/#preset=date-record">Try Date &rarr;</a>
-            </div>
-          </article>
-
-          <article class="pillar-card">
-            <span class="language-token">StateMachine · @verify.model_check · ghost</span>
-            <h3>2. Code-as-Verification</h3>
-            <p class="pillar-lead">Model-check the exact production MIR — zero TLA+ drift.</p>
-            <ul class="pillar-points">
-              <li>Exhaustive BFS safety &amp; Tarjan-SCC <code>WF</code>/<code>SF</code> liveness</li>
-              <li>Paired negative controls verify <code>fault_traversed</code></li>
-              <li>Erased <code>ghost</code> fields: <code>0 B</code> at runtime, enforced by <code>E0703</code></li>
-            </ul>
-            <div class="card-foot">
-              <a href="./cookbook/#state-machine">Recipe</a>
-              <a href="./playground/#preset=state-machine">Try Model Check &rarr;</a>
-            </div>
-          </article>
-
-          <article class="pillar-card">
-            <span class="language-token">Perceus RC · @mem.fip · @ffi.repr(C)</span>
-            <h3>3. Zero-GC Systems &amp; Self-Hosting</h3>
-            <p class="pillar-lead">C-class speed and 33 KB binaries without GC pauses or lifetime syntax.</p>
-            <ul class="pillar-points">
-              <li>Deterministic Perceus RC with <code>@mem.fip</code> in-place reuse</li>
-              <li><code>@mem.no_heap</code>, <code>@mem.arena</code>, C-ABI <code>@ffi.repr(C)</code> &amp; SIMD</li>
-              <li>Cranelift JIT, LLVM AOT, Wasm32 &amp; Stage-3/4 self-hosted (0% Rust)</li>
-            </ul>
-            <div class="card-foot">
-              <a href="./spec/#values">Systems spec</a>
-              <a href="./playground/#preset=zero-gc-systems">Try in Playground &rarr;</a>
-            </div>
-          </article>
-
-          <article class="pillar-card">
-            <span class="language-token">@gpu.kernel · @gpu.graph · GpuModule</span>
-            <h3>4. Single-Source GPU &amp; Multimodal AI</h3>
-            <p class="pillar-lead">Write compute kernels once and target five GPU backends natively.</p>
-            <ul class="pillar-points">
-              <li>Static bounds &amp; cross-thread write-disjointness proofs</li>
-              <li>Emits Metal, CUDA, Vulkan SPIR-V, WGSL &amp; ROCm HIP</li>
-              <li>1.16 MiB Pure-Taut binary runs LLM, ASR, TTS &amp; VLM</li>
-            </ul>
-            <div class="card-foot">
-              <a href="#benchmarks">Benchmarks</a>
-              <a href="./cookbook/#gpu">GPU recipe &rarr;</a>
-            </div>
-          </article>
-
-          <article class="pillar-card">
-            <span class="language-token">@evolve.* · @lock.* · @ffi.*</span>
-            <h3>5. Schema Lenses &amp; Polyglot FFI</h3>
-            <p class="pillar-lead">Safe upgrades across services, databases, and host languages.</p>
-            <ul class="pillar-points">
-              <li>SMT-proved bidirectional <code>@evolve.migration</code> lenses &amp; SQL</li>
-              <li>Static deadlock freedom via <code>@lock.lattice</code> + <code>@lock.acquires</code></li>
-              <li>Zero-copy Python N-D DLPack, C++17, Safe Rust &amp; ABI JSON</li>
-            </ul>
-            <div class="card-foot">
-              <a href="./cookbook/#evolution">Evolution recipe</a>
-              <a href="./playground/#preset=protocol-desugar">Try @lock.lattice &rarr;</a>
-            </div>
-          </article>
+          <h2>Ecosystem Projects</h2>
+          <p>
+            Honest, milestone-tracked status across all seven projects &mdash; separating live published subsites, active engineering milestones, and planned work.
+          </p>
         </div>
 
-        <div class="stats-strip" aria-label="Taut key engineering metrics">
-          <div class="stat-box"><strong>1,846 states</strong><span>Industrial EffectBudgetProtocol 1:1 with TLC 2.19 (7 invariants + SF liveness)</span></div>
-          <div class="stat-box"><strong>0 bytes</strong><span>Runtime cost of erased <code>ghost</code> fields across Cranelift JIT &amp; LLVM AOT</span></div>
-          <div class="stat-box"><strong>1.16 MiB</strong><span>Unified Pure-Taut binary for LLM + Whisper + Kokoro TTS + SmolVLM2</span></div>
-          <div class="stat-box"><strong>0% Rust</strong><span>Stage-3 &rarr; Stage-4 bit-exact self-hosting compiler bootstrap fixed-point</span></div>
+        <div class="project-grid">
+          <article class="project-card">
+            <header>
+              <div>
+                <h3><a href="/taut/">Taut</a></h3>
+                <p class="project-role">Systems, GPU &amp; Verification Language</p>
+              </div>
+              <span class="badge badge-live">Live</span>
+            </header>
+            <p>
+              Zero-GC Mutable Value Semantics (MVS) systems, GPU, and AI programming language with native L0/L1 SMT, Source-DPOR model checking, and Lean 4 formal verification.
+            </p>
+            <ul class="project-points">
+              <li>Perceus ownership + copy-on-write with verified <code>live=0</code> leak-free execution</li>
+              <li>Built-in <code>requires</code>/<code>ensures</code>, <code>where</code> invariants, <code>linear</code> typestates, and 0-byte ghost proofs</li>
+              <li>Unified host + browser Playground (Wasm) and WebGPU AI demo</li>
+            </ul>
+            <footer>
+              <a href="/taut/">Taut Site</a>
+              <a href="/taut/playground/">Playground</a>
+              <a href="/taut/ai-demo/">AI Demo</a>
+              <a href="https://github.com/taut-lang/taut">GitHub <span class="visually-hidden">for Taut</span></a>
+            </footer>
+          </article>
+
+          <article class="project-card">
+            <header>
+              <div>
+                <h3><a href="/kova/">Kova</a></h3>
+                <p class="project-role">Zero-LLVM Verified Compiler Backend</p>
+              </div>
+              <span class="badge badge-live">Live</span>
+            </header>
+            <p>
+              Fast zero-LLVM SSA compiler backend and built-in native linker (~4.5 MB binary) written in 100% pure Taut for AArch64, x86_64, RISC-V, ARM32, Xtensa, Wasm32, and GPUs.
+            </p>
+            <ul class="project-points">
+              <li><strong>3,376+ Lean 4 theorems</strong> (<code>0 sorry</code>) covering SSA passes, legalizers, and ISA semantics</li>
+              <li>Always-on <strong>Track-C</strong> post-RA &amp; emitter register-clobber verifier</li>
+              <li>Embeddable <code>libkova</code> C-ABI engine with zero <code>cc</code>/<code>ld</code> runtime dependencies</li>
+            </ul>
+            <footer>
+              <a href="/kova/">Kova Site</a>
+              <a href="https://github.com/taut-lang/kova">GitHub <span class="visually-hidden">for Kova</span></a>
+            </footer>
+          </article>
+
+          <article class="project-card">
+            <header>
+              <div>
+                <h3><a href="https://github.com/taut-lang/plumb">Plumb</a></h3>
+                <p class="project-role">Pure-Taut Go 1.24–1.28 Compiler</p>
+              </div>
+              <span class="badge badge-active">Active &middot; M4</span>
+            </header>
+            <p>
+              Standalone pure-Taut Go 1.24–1.28 compiler targeting Kova directly, emitting compact native executables without LLVM or the Go toolchain.
+            </p>
+            <ul class="project-points">
+              <li>Produces <strong>36.4 KB</strong> native binaries with goroutines, GC, RTTI, and JSON support</li>
+              <li>Consumes untouched upstream Go <code>syntax</code> + <code>types2</code> semantics</li>
+              <li>Next milestone (<strong>M5</strong>): <code>plumb test</code> runner and std/GOROOT conformance suites</li>
+            </ul>
+            <footer>
+              <a href="https://github.com/taut-lang/plumb">View Plumb on GitHub</a>
+            </footer>
+          </article>
+
+          <article class="project-card">
+            <header>
+              <div>
+                <h3><a href="https://github.com/taut-lang/anvil">Anvil</a></h3>
+                <p class="project-role">Pure-Taut ISO C &amp; C++ Compiler</p>
+              </div>
+              <span class="badge badge-active">Active &middot; M2</span>
+            </header>
+            <p>
+              Standalone pure-Taut core ISO C89–C23 and C++98–17 compiler built on Kova with Itanium C++ ABI compatibility and native exception handling.
+            </p>
+            <ul class="project-points">
+              <li>Itanium ABI layout &amp; name mangling with native Kova LSDA exceptions</li>
+              <li><strong>98 Lean 4 proofs</strong> verifying core type/ABI invariants</li>
+              <li>Next milestone (<strong>M3</strong>): <code>c-testsuite</code> conformance, <code>--verify-c</code> contracts, and benchmarks</li>
+            </ul>
+            <footer>
+              <a href="https://github.com/taut-lang/anvil">View Anvil on GitHub</a>
+            </footer>
+          </article>
+
+          <article class="project-card">
+            <header>
+              <div>
+                <h3><a href="https://github.com/taut-lang/p9ir">p9ir</a></h3>
+                <p class="project-role">Plan 9 Assembly &rarr; KIR Translator</p>
+              </div>
+              <span class="badge badge-active">Active</span>
+            </header>
+            <p>
+              Pure-Taut Plan 9 <code>.s</code> assembly translator lifting Go runtime and crypto kernels directly into Kova&rsquo;s SSA <code>KIR</code> representation.
+            </p>
+            <ul class="project-points">
+              <li>Covers <strong>100% of Go 1.24–1.27 stdlib <code>.s</code></strong> files across target ISAs</li>
+              <li>Backed by <strong>173 Alive2-style 64-bit Z3 equivalence proofs</strong></li>
+              <li>Empirically caught real ISA bit-level bugs and an upstream LLVM <code>-O3</code> TBAA defect</li>
+            </ul>
+            <footer>
+              <a href="https://github.com/taut-lang/p9ir">View p9ir on GitHub</a>
+            </footer>
+          </article>
+
+          <article class="project-card">
+            <header>
+              <div>
+                <h3><a href="https://github.com/taut-lang/wasmvm">WasmVM</a></h3>
+                <p class="project-role">WebAssembly 3.0 &amp; WASI Runtime</p>
+              </div>
+              <span class="badge badge-active">Active</span>
+            </header>
+            <p>
+              Pure-Taut WebAssembly 3.0 and WASI Preview 1/2/3 execution engine compiled natively through Kova for fast startup and tight memory ceilings.
+            </p>
+            <ul class="project-points">
+              <li>Passes <strong>82,374 / 82,374</strong> official WebAssembly spec assertions</li>
+              <li><strong>CoreMark 52,503</strong> with <strong>2.67 MiB RSS</strong> native runtime footprint</li>
+              <li>Serves as a flagship stress-test workload for Kova codegen and Perceus RSS bounds</li>
+            </ul>
+            <footer>
+              <a href="https://github.com/taut-lang/wasmvm">View WasmVM on GitHub</a>
+            </footer>
+          </article>
+
+          <article class="project-card is-planned" id="spindle">
+            <header>
+              <div>
+                <h3>Spindle</h3>
+                <p class="project-role">Free-Threaded Python Runtime</p>
+              </div>
+              <span class="badge badge-planned">Planned</span>
+            </header>
+            <p>
+              Planned free-threaded CPython 3.13t / 3.14t source-compatible Python runtime layered on Taut, Kova, and Anvil&rsquo;s C-API compatibility.
+            </p>
+            <ul class="project-points">
+              <li>Scheduled to begin <strong>post-Anvil M3</strong> once C-extension ABI &amp; conformance milestones land</li>
+              <li>Targets native AOT/JIT execution via Kova alongside CPython C-API ecosystem interoperability</li>
+            </ul>
+            <footer>
+              <a href="https://github.com/taut-lang/taut-lang.github.io/blob/main/docs/PORTAL_PLAN.md">Roadmap in Portal Plan</a>
+            </footer>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="section section-bordered" id="ai-examples">
+    <section class="section section-surface" id="philosophy">
       <div class="container">
         <div class="section-intro">
-          <h2>Familiar for PyTorch, LLM &amp; Python developers</h2>
-          <p>Write PyTorch-style Transformers with <strong>compile-time shape proofs</strong>, compose Pure-Taut Llama-3 engines, or call Python / NumPy / PyTorch zero-copy from native binaries.</p>
+          <h2>Design Philosophy</h2>
+          <p>
+            Two recurring architectural questions guide every language, verifier, and backend decision across the Taut-Lang ecosystem.
+          </p>
         </div>
 
-        <div class="tabs-shell" data-tabs>
-          <div class="tab-bar" role="tablist" aria-label="AI, LLM, and Python interop examples">
-            <button type="button" role="tab" aria-selected="true" aria-controls="ex-pytorch">PyTorch &rarr; std/nn Transformer</button>
-            <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="ex-llama">Llama-3 Inference &amp; Training</button>
-            <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="ex-python">Taut Calling Python &amp; NumPy</button>
-          </div>
+        <div class="philosophy-grid">
+          <article class="philosophy-card">
+            <h3>Why Native Comprehensive Formal Verification?</h3>
+            <p>
+              External specs rot the moment production code ships under deadline pressure. Embedding contracts directly in the systems language keeps specifications, code, and optimizations coupled by construction.
+            </p>
+            <ul>
+              <li><strong>Single source of truth:</strong> <code>requires</code>/<code>ensures</code>, record <code>where</code> invariants, linear typestates, and <code>@verify.model_check</code> live inline with executable systems code.</li>
+              <li><strong>Proof-carrying optimization:</strong> Proven bounds, non-overflow, and Track-C register invariants eliminate redundant runtime checks and catch real compiler miscompilations (TBAA aliasing, stale-RC use-after-free, emitter register clobbers).</li>
+              <li><strong>Strict per-layer honesty (<code>D-53</code>):</strong> We separate machine-checked Lean 4 theorems, bounded SMT/L0 discharges, model checks, and static IR validators &mdash; never summing heterogeneous layers or blurring Taut&rsquo;s SMT boundary with Lean 4&rsquo;s kernel.</li>
+            </ul>
+          </article>
 
-          <div id="ex-pytorch" class="tab-panel" role="tabpanel">
-            <div class="compare-grid">
-              <div class="command-card">
-                <div class="command-header">
-                  <span>PyTorch (Python) &mdash; shape bugs crash at runtime</span>
-                  <span class="badge badge-neutral">Python</span>
-                </div>
-                <pre><code data-lang="python">import torch
-import torch.nn as nn
-
-# Fails at RUNTIME if inner dim mismatches (8 != 6):
-# RuntimeError: mat1 and mat2 shapes cannot be multiplied
-def proj(x, w):
-    return x @ w
-
-blk = nn.TransformerEncoderLayer(d_model=4, nhead=1, dim_feedforward=8)
-head = nn.Linear(4, 2)
-opt = torch.optim.AdamW(list(blk.parameters()) + list(head.parameters()), lr=0.05)
-
-for _ in range(25):
-    opt.zero_grad()
-    logits = head(blk(seq))
-    loss = nn.functional.cross_entropy(logits, targets)
-    loss.backward()
-    opt.step()</code></pre>
-              </div>
-
-              <div class="command-card">
-                <div class="command-header">
-                  <span>Taut <code>std/nn</code> &mdash; static shape proofs + PyTorch-style autograd</span>
-                  <span class="badge badge-ok">Verified L0/L1</span>
-                </div>
-                <pre><code data-lang="taut" data-taut="no_run">import std.gpu.tensor
-import std.nn as nn
-
-// Changing Matrix[8, 2] -&gt; Matrix[6, 2] fails AT COMPILE TIME (E0440)!
-pub pure fn verified_proj(x tensor.Matrix[4, 8], w tensor.Matrix[8, 2]) tensor.Matrix[4, 2] {
-    x @ w
-}
-
-pub fn train_transformer(data List[Float], targets List[Int])
-    requires len(data) == 12 &amp;&amp; len(targets) == 3
-{
-    let seq  = nn.tensor(3, 4, data)
-    let blk  = nn.TransformerEncoderLayer(d_model=4, dim_feedforward=8, seed=17)
-    let head = nn.Linear(4, 2, seed=71)   // nn.Linear(6, 2) fails statically (E0440)!
-    var opt  = nn.AdamW(blk.parameters() + head.parameters(), lr=0.05, weight_decay=0.001)
-    var ep   = 0
-    while ep &lt; 25 {
-        opt.zero_grad()
-        let loss = nn.cross_entropy(head(blk(seq)), targets)
-        loss.backward()
-        opt.step()
-        ep += 1
-    }
-}</code></pre>
-              </div>
-            </div>
-            <div class="compare-foot">
-              <span>Negative control: passing <code>Matrix[6, 2]</code> to <code>x @ w</code> or wiring <code>nn.Linear(6, 2)</code> after <code>d_model=4</code> fails statically with <code>error[E0440]</code>.</span>
-              <a href="./cookbook/#pytorch-nn">Full PyTorch &rarr; std/nn recipe &rarr;</a>
-            </div>
-          </div>
-
-          <div id="ex-llama" class="tab-panel" role="tabpanel" hidden>
-            <div class="compare-grid">
-              <div class="command-card">
-                <div class="command-header">
-                  <span>100% Pure-Taut LLM Inference (<code>std/ai/llm.taut</code>)</span>
-                  <span class="badge badge-ok">415+ tok/s Q4_0</span>
-                </div>
-                <pre><code data-lang="taut" data-taut="no_run">import std.ai.llm
-import std.os.io
-
-// Zero AI C/ObjC shims: GGUF Q4_0/Q4_1/Q6_K/Q8_0 kernels written in Pure Taut!
-pub fn run_local_llm(gguf_path Text, prompt Text) Result[Int, Text] {
-    let model = llm.LLM.load(gguf_path, max_ctx=2048)?
-    let out   = model.generate(prompt, max_tokens=64, temperature=0.7, top_p=0.9)
-    io.println(out.text)
-    model.free()
-    Ok(len(out.tokens))
-}</code></pre>
-              </div>
-
-              <div class="command-card">
-                <div class="command-header">
-                  <span>LLM Training: <code>@gpu.graph</code> FP16 AdamW &amp; Verified VJP</span>
-                  <span class="badge badge-ok">std/nn/train.taut</span>
-                </div>
-                <pre><code data-lang="taut" data-taut="no_run">import std.core.types
-import std.gpu.tensor
-import std.nn as nn
-import std.nn.gpu
-
-// Declarative GPU training graph (Philox SR FP16 AdamW, -50% VRAM)
-@gpu.graph("tensor_dataflow")
-pub pure fn llm_adamw_fp16(
-    p tensor.Matrix[1024, 4096, DType = Float16],
-    g tensor.Matrix[1024, 4096, DType = Float16],
-    m tensor.Matrix[1024, 4096, DType = Float16],
-    v tensor.Matrix[1024, 4096, DType = Float16],
-) tensor.Matrix[1024, 4096, DType = Float16] {
-    tensor.tg_adamw_step(p, g, m, v)
-}
-
-// Analytical RMSNorm reverse VJP + stateless RNG recomputation + overflow skip
-pub pure fn run_step() Result[nn.TrainStepReceipt, Text] {
-    var w = [1.0, 1.0, 1.0, 1.0]
-    var adam = nn.adamw_state_new(4)
-    var scale = 1024.0
-    var b types.NonNegative = 0
-    var s types.NonNegative = 0
-    nn.rmsnorm_amp_train_step(
-        [1.0, -0.5, 0.25, 0.75], [0.5, -0.5, 0.5, 0.5], 1, 4, 0.00001,
-        w, adam, scale, b, s, nn.rng_key_new(42), 0.9, 0.01, false,
-    )
-}</code></pre>
-              </div>
-            </div>
-            <div class="compare-foot">
-              <span>Want to test a multilingual quantized small LLM directly in your browser right now?</span>
-              <div style="display:flex;gap:1rem;flex-wrap:wrap;">
-                <a href="./ai-demo/">Launch Live Browser AI Demo &rarr;</a>
-                <a href="./cookbook/#llama-llm">Full Llama recipe &rarr;</a>
-              </div>
-            </div>
-          </div>
-
-          <div id="ex-python" class="tab-panel" role="tabpanel" hidden>
-            <div class="compare-grid">
-              <div class="command-card">
-                <div class="command-header">
-                  <span>Call Python &amp; Zero-Copy <code>memoryview</code> (Zero Link Flags)</span>
-                  <span class="badge badge-ok">std/interop/python.taut</span>
-                </div>
-                <pre><code data-lang="taut" data-taut="no_run">import std.interop.python
-
-pub fn main() Int {
-    assert python.py_init()
-
-    // 1. Dynamically import math / numpy / torch at runtime
-    let math_mod = python.py_import("math")
-    let arg = python.py_float(144.0)
-    let res = math_mod.method1("sqrt", arg)
-    print(res.to_float())   // 12.0
-
-    // 2. Zero-copy buffer sharing with Python / NumPy
-    var buf List[Float32] = [1.5 as Float32, 2.5 as Float32, 3.5 as Float32, 4.5 as Float32]
-    let mv = python.py_memoryview_from_f32_list(buf, true)
-    python.py_set_global("taut_mv", mv)
-    // Python mutates Taut memory in-place (zero bytes copied!)
-    python.py_exec("import struct; struct.pack_into('f', taut_mv, 8, 99.25)")
-    assert (buf[2] as Float) &gt; 99.2
-    0
-}</code></pre>
-              </div>
-
-              <div class="command-card">
-                <div class="command-header">
-                  <span>Subclass Python Classes with Native LLVM Taut Methods</span>
-                  <span class="badge badge-info">Native @ffi.export</span>
-                </div>
-                <pre><code data-lang="taut" data-taut="no_run">import std.interop.python
-import std.ffi
-
-// Compiled by LLVM to native machine code, attached to a Python class!
-@ffi.export
-pub fn taut_fast_score(py_self Int, x Int, y Int) Int {
-    let self_obj = python.PyObj { handle = py_self }
-    let mult_obj = self_obj.attr("multiplier")
-    let mult = mult_obj.to_int()
-    mult_obj.drop()
-    mult * (x * x + y * y)
-}
-
-// Create a live Python subclass &amp; bind native Taut method:
-pub fn attach_taut_method() {
-    let base_cls = python.py_eval("BaseStrategy")
-    let sub_cls  = python.py_subclass(base_cls, "TautAccelStrategy")
-    sub_cls.attach_exported_method("fast_score", "taut_fast_score", 3)
-    sub_cls.drop()
-    base_cls.drop()
-}</code></pre>
-              </div>
-            </div>
-            <div class="compare-foot">
-              <span>Works alongside zero-copy PEP 703 No-GIL Python 3.14t wheels (<code>taut build --export python</code>), N-D DLPack, and Apple Objective-C interop.</span>
-              <a href="./cookbook/#python-interop">Full Python interop recipe &rarr;</a>
-            </div>
-          </div>
+          <article class="philosophy-card">
+            <h3>Why Not Lisp?</h3>
+            <p>
+              Lisp, Scheme, and ACL2 pioneered homoiconic metaprogramming and mechanized program verification &mdash; work we deeply respect. Yet building deterministic native compilers, kernels, and runtimes imposes three systems constraints that call for a different core design:
+            </p>
+            <ul>
+              <li><strong>Zero-GC predictable value layout:</strong> Systems code needs bit-exact <code>@ffi.repr(C)</code>/<code>@ffi.packed</code> memory layouts, stack/arena determinism, and zero tracing-GC pauses &mdash; delivered by Mutable Value Semantics and Perceus instead of boxed cons-cells.</li>
+              <li><strong>Controlled, traceable metaprogramming:</strong> Typed <code>comptime</code> and hygiene-checked <code>@derive_impl</code> preserve exact source spans and verification obligations rather than letting arbitrary reader/AST macros obscure what the verifier actually proved.</li>
+              <li><strong>Reviewable infix contracts:</strong> Hardware, compiler, and security engineers audit algebraic invariants, bitvector bounds, and pointer contracts far faster in familiar infix syntax than in deeply nested S-expressions.</li>
+            </ul>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="section section-white" id="benchmarks">
+    <section class="section section-warm section-bordered" id="roadmap">
       <div class="container">
         <div class="section-intro">
-          <h2>Systems, Formal, GPU Tile-IR &amp; AI Benchmarks</h2>
-<!-- BEGIN AUTO-GENERATED:BENCH_INTRO -->          <p>Measured on Apple M4 Max (commit <code>645f450</code>): <strong>0.92&times; C (<code>clang -O3</code>)</strong>, <strong>0.91&times; Rust</strong>, and <strong>0.53&times; Go</strong> (<strong>1.89&times; faster than Go</strong>) across all <strong>16 CPU &amp; stdlib benchmarks</strong> with <strong>32.8&ndash;51.7 KB</strong> binaries, <strong>1,538 zero-annotation auto proofs</strong>, <strong>98.4% of Apple MPS</strong> on compiler-generated Metal Tile-IR FP16 GEMM, and <strong>212.6&times; / 7.94&times; 8T</strong> on Python 3.14t No-GIL. Live reproducible tracker: <a href="https://github.com/taut-lang/taut/blob/main/benchmarks/PERFORMANCE.md"><code>benchmarks/PERFORMANCE.md</code></a> &middot; <a href="https://github.com/taut-lang/taut/issues/86">Issue #86</a>.</p><!-- END AUTO-GENERATED:BENCH_INTRO -->
+          <h2>Subsite Architecture &amp; Transparent Metrics</h2>
+          <p>
+            Each major project owns its own GitHub Pages subsite under <code>taut-lang.github.io/&lt;project&gt;/</code> while this root portal tracks ecosystem architecture, legacy redirects, and Phase 2 CI-published metrics.
+          </p>
         </div>
 
-        <div class="tabs-shell" data-tabs>
-          <div class="tab-bar" role="tablist" aria-label="Benchmark categories">
-            <button type="button" role="tab" aria-selected="true" aria-controls="bench-cpu">CPU &amp; Stdlib (16x)</button>
-            <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="bench-gpu-py">GPU Tile-IR, Formal &amp; Python 3.14t</button>
-            <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="bench-ai">Multimodal AI &amp; LLM Arena</button>
-            <button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="bench-table">Full Data Table</button>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <caption>Taut-Lang GitHub Pages subsite routing &amp; rollout plan</caption>
+            <thead>
+              <tr>
+                <th scope="col">Mount Path</th>
+                <th scope="col">Owner Repo</th>
+                <th scope="col">Status</th>
+                <th scope="col">Scope</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" data-label="Mount Path"><a href="./">/</a></th>
+                <td data-label="Owner Repo"><a href="https://github.com/taut-lang/taut-lang.github.io">taut-lang.github.io</a></td>
+                <td data-label="Status"><span class="badge badge-live">Phase 1 · Live</span></td>
+                <td data-label="Scope">Ecosystem portal, full-stack architecture, legacy <code>/taut/</code> redirects, <code>D-53</code> metrics schema</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Mount Path"><a href="/taut/">/taut/</a></th>
+                <td data-label="Owner Repo"><a href="https://github.com/taut-lang/taut">taut-lang/taut</a></td>
+                <td data-label="Status"><span class="badge badge-live">Live</span></td>
+                <td data-label="Scope">Taut language docs, spec, stdlib, interactive Wasm Playground, and Browser AI Demo</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Mount Path"><a href="/kova/">/kova/</a></th>
+                <td data-label="Owner Repo"><a href="https://github.com/taut-lang/kova">taut-lang/kova</a></td>
+                <td data-label="Status"><span class="badge badge-live">Live</span></td>
+                <td data-label="Scope">Kova backend docs, KIR spec, architecture benchmarks, and Track-C / Lean 4 proof coverage</td>
+              </tr>
+              <tr>
+                <th scope="row" data-label="Mount Path"><code>/plumb/</code>, <code>/anvil/</code>, <code>/p9ir/</code>, <code>/wasmvm/</code></th>
+                <td data-label="Owner Repo">Individual project repos</td>
+                <td data-label="Status"><span class="badge badge-active">Phase 2 · Planned</span></td>
+                <td data-label="Scope">Per-repo documentation subsites + CI-emitted <code>metrics.json</code> dashboards validated against <code>metrics.schema.json</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <strong>Transparent Empirical Reporting (<code>D-53</code>)</strong>
+          <p>
+            Phase 2 introduces automated, CI-signed <code>metrics.json</code> feeds validated against our strict <code>D-53</code> schema &mdash; reporting Lean 4 theorems, Z3/L0 obligations, model checks, static validators, external conformance suites, and empirical defects without conflating proof layers.
+          </p>
+          <div class="callout-links">
+            <a href="https://github.com/taut-lang/taut/blob/main/docs/verification-defect-ledger.md">Verification Defect Ledger (taut) &rarr;</a>
+            <a href="https://github.com/taut-lang/taut-lang.github.io/blob/main/docs/PORTAL_PLAN.md">Portal Rollout Plan (docs/PORTAL_PLAN.md) &rarr;</a>
+            <a href="./metrics.schema.json">D-53 Metrics Schema (metrics.schema.json) &rarr;</a>
           </div>
-
-          <div id="bench-cpu" class="tab-panel" role="tabpanel">
-            <div class="chart-figure">
-              <img src="./charts/bench_cpu_languages.svg" alt="Taut vs C, Rust, and Go 16-benchmark runtime relative to C and native binary sizes on Apple M4 Max" width="980" height="540" loading="lazy">
-            </div>
-<!-- BEGIN AUTO-GENERATED:BENCH_CPU_CARDS -->
-            <div class="chart-grid">
-              <div class="chart-card">
-                <h3>32-Way Flat-Arena B-Tree (<code>15_ordered_map</code>)</h3>
-                <p class="chart-sub">Insert/lookup/delete · ms (lower is faster)</p>
-                <div class="bar-list">
-                  <div class="bar-row is-taut"><div class="bar-meta"><strong>Taut (-O3 ThinLTO)</strong><span class="val">11.17 ms (0.65&times; C)</span></div><div class="bar-track"><div class="bar-fill" style="--pct:36.5%;"></div></div></div>
-                  <div class="bar-row"><div class="bar-meta"><span>Rust (-O3)</span><span class="val">13.19 ms</span></div><div class="bar-track"><div class="bar-fill" style="--pct:43.1%;"></div></div></div>
-                  <div class="bar-row is-c"><div class="bar-meta"><span>C (clang -O3)</span><span class="val">17.24 ms</span></div><div class="bar-track"><div class="bar-fill" style="--pct:56.3%;"></div></div></div>
-                  <div class="bar-row is-go"><div class="bar-meta"><span>Go 1.27</span><span class="val">30.61 ms</span></div><div class="bar-track"><div class="bar-fill" style="--pct:100.0%;"></div></div></div>
-                </div>
-              </div>
-              <div class="chart-card">
-                <h3>Zero-GC Dynamic Cyclic Graph (<code>17_cyclic_graph_churn</code>)</h3>
-                <p class="chart-sub">Flat-POD <code>Store</code>/<code>CyclicGraph</code> churn · ms (lower is faster)</p>
-                <div class="bar-list">
-                  <div class="bar-row is-taut"><div class="bar-meta"><strong>Taut (-O3 ThinLTO)</strong><span class="val">6.36 ms (5.2&times; faster than Go)</span></div><div class="bar-track"><div class="bar-fill" style="--pct:19.2%;"></div></div></div>
-                  <div class="bar-row is-c"><div class="bar-meta"><span>C (clang -O3)</span><span class="val">6.56 ms</span></div><div class="bar-track"><div class="bar-fill" style="--pct:19.8%;"></div></div></div>
-                  <div class="bar-row"><div class="bar-meta"><span>Rust (-O3)</span><span class="val">7.86 ms</span></div><div class="bar-track"><div class="bar-fill" style="--pct:23.7%;"></div></div></div>
-                  <div class="bar-row is-go"><div class="bar-meta"><span>Go 1.27 (GC)</span><span class="val">33.16 ms</span></div><div class="bar-track"><div class="bar-fill" style="--pct:100.0%;"></div></div></div>
-                </div>
-              </div>
-              <div class="chart-card">
-                <h3>JSON Parse + Mutate + Serialize (<code>05_json</code>)</h3>
-                <p class="chart-sub">SIMD scanner · 5,000 nested objects · ms (lower is faster)</p>
-                <div class="bar-list">
-                  <div class="bar-row"><div class="bar-meta"><span>Rust (-O3)</span><span class="val">6.00 ms</span></div><div class="bar-track"><div class="bar-fill" style="--pct:41.7%;"></div></div></div>
-                  <div class="bar-row is-c"><div class="bar-meta"><span>C (clang -O3)</span><span class="val">6.03 ms</span></div><div class="bar-track"><div class="bar-fill" style="--pct:41.9%;"></div></div></div>
-                  <div class="bar-row is-taut"><div class="bar-meta"><strong>Taut (-O3 ThinLTO)</strong><span class="val">6.22 ms (1.03&times; C)</span></div><div class="bar-track"><div class="bar-fill" style="--pct:43.2%;"></div></div></div>
-                  <div class="bar-row is-go"><div class="bar-meta"><span>Go 1.27</span><span class="val">14.40 ms</span></div><div class="bar-track"><div class="bar-fill" style="--pct:100.0%;"></div></div></div>
-                </div>
-              </div>
-              <div class="chart-card">
-                <h3>4-Thread MPMC Channel (<code>09_mpmc_threads</code>)</h3>
-                <p class="chart-sub">100M SplitMix64 iterations · ms (lower is faster)</p>
-                <div class="bar-list">
-                  <div class="bar-row is-taut"><div class="bar-meta"><strong>Taut (-O3 ThinLTO)</strong><span class="val">66.46 ms (1.00&times; C)</span></div><div class="bar-track"><div class="bar-fill" style="--pct:71.7%;"></div></div></div>
-                  <div class="bar-row is-c"><div class="bar-meta"><span>C (clang -O3)</span><span class="val">66.69 ms</span></div><div class="bar-track"><div class="bar-fill" style="--pct:72.0%;"></div></div></div>
-                  <div class="bar-row"><div class="bar-meta"><span>Rust (-O3)</span><span class="val">66.81 ms</span></div><div class="bar-track"><div class="bar-fill" style="--pct:72.1%;"></div></div></div>
-                  <div class="bar-row is-go"><div class="bar-meta"><span>Go 1.27</span><span class="val">92.63 ms</span></div><div class="bar-track"><div class="bar-fill" style="--pct:100.0%;"></div></div></div>
-                </div>
-              </div>
-            </div>
-<!-- END AUTO-GENERATED:BENCH_CPU_CARDS -->
-          </div>
-
-          <div id="bench-gpu-py" class="tab-panel" role="tabpanel" hidden>
-<!-- BEGIN AUTO-GENERATED:BENCH_GPU_PYTHON_PANEL -->
-            <div class="chart-grid">
-              <div class="chart-card">
-                <h3>Apple M4 Max Metal Tile-IR Utilization (% Hardware Ceiling)</h3>
-                <p class="chart-sub">Compiler-generated <code>tile_*_generated.h</code> autotuned on hardware (higher is better)</p>
-                <div class="bar-list">
-                  <div class="bar-row is-taut"><div class="bar-meta"><strong>FP16 GEMM 2048&sup3; (14.70 TFLOPS)</strong><span class="val">98.4% of Apple MPS</span></div><div class="bar-track"><div class="bar-fill" style="--pct:98.4%;"></div></div></div>
-                  <div class="bar-row is-taut"><div class="bar-meta"><strong>Fused RMSNorm 4096&sup2; (473.1 GB/s)</strong><span class="val">86.6% of 546 GB/s BW</span></div><div class="bar-track"><div class="bar-fill" style="--pct:86.6%;"></div></div></div>
-                  <div class="bar-row is-c"><div class="bar-meta"><span>Causal FlashAttn-2 D=128 (10.09 TFLOPS)</span><span class="val">67.5% of dense MPS peak</span></div><div class="bar-track"><div class="bar-fill" style="--pct:67.5%;"></div></div></div>
-                  <div class="bar-row is-taut"><div class="bar-meta"><strong>Q4_0 GEMV 8192&times;4096 (SLC-assisted)</strong><span class="val">622.1 GB/s</span></div><div class="bar-track"><div class="bar-fill" style="--pct:100.0%;"></div></div></div>
-                </div>
-              </div>
-              <div class="chart-card">
-                <h3>Python 3.14t Free-Threaded No-GIL Scaling (<code>--export python</code>)</h3>
-                <p class="chart-sub">212.6&times; vs Pure Python (1T) · 44.5&times; zero-copy dot · live_objects=0</p>
-                <div class="bar-list">
-                  <div class="bar-row is-taut"><div class="bar-meta"><strong>8 Threads (13,889 Mops/s)</strong><span class="val">7.94&times; linear</span></div><div class="bar-track"><div class="bar-fill" style="--pct:100.0%;"></div></div></div>
-                  <div class="bar-row is-c"><div class="bar-meta"><span>4 Threads (6,961 Mops/s)</span><span class="val">3.98&times; linear</span></div><div class="bar-track"><div class="bar-fill" style="--pct:50.1%;"></div></div></div>
-                  <div class="bar-row"><div class="bar-meta"><span>2 Threads (3,505 Mops/s)</span><span class="val">2.00&times; linear</span></div><div class="bar-track"><div class="bar-fill" style="--pct:25.2%;"></div></div></div>
-                  <div class="bar-row is-go"><div class="bar-meta"><span>1 Thread (1,748 Mops/s)</span><span class="val">1.00&times; baseline</span></div><div class="bar-track"><div class="bar-fill" style="--pct:12.6%;"></div></div></div>
-                </div>
-              </div>
-            </div>
-            <div class="table-wrapper" tabindex="0" role="region" aria-label="Zero-annotation formal verification and multi-vendor GPU receipts" style="margin-top:1rem;">
-              <table class="data-table stack-mobile">
-                <thead>
-                  <tr><th>Dimension</th><th>Workload / Target</th><th class="num-col">Annotations / Cost</th><th class="num-col">Measured Result</th><th>Proof / Receipt</th></tr>
-                </thead>
-                <tbody>
-                  <tr class="highlight-row"><td data-label="Dimension"><strong>Zero-Annotation Formal</strong></td><td data-label="Workload">All 16 CPU benchmarks (619 LOC)</td><td data-label="Annotations" class="num-col"><strong>0.00%</strong> (0 lines)</td><td data-label="Result" class="num-col"><strong>1,538 auto proofs</strong></td><td data-label="Receipt">581 bounds elided · 859 <code>nsw</code> · 98 div!=0 · 213 <code>FarkasUnsat</code></td></tr>
-                  <tr><td data-label="Dimension"><strong>Stdlib Collections</strong></td><td data-label="Workload">5 core modules (3,448 LOC)</td><td data-label="Annotations" class="num-col">1.13% (39 lines)</td><td data-label="Result" class="num-col"><strong>1,021 auto</strong> + 929 contract</td><td data-label="Receipt">430 bounds elided · <strong>134 <code>FarkasUnsat</code></strong> kernel-audited</td></tr>
-                  <tr><td data-label="Dimension"><strong>CUDA Physical GPU</strong></td><td data-label="Workload">Hosted 2-layer FP32 MLP (256&times;256)</td><td data-label="Annotations" class="num-col">Single-source <code>@gpu.graph</code></td><td data-label="Result" class="num-col"><strong>74.3&times;</strong> Blackwell · <strong>40.0&times;</strong> L4 · <strong>35.2&times;</strong> T4</td><td data-label="Receipt"><code>0.369 ms</code> RTX PRO 6000 (SM120) · <code>1.118 ms</code> L4 · <code>1.200 ms</code> T4 · <code>live=0</code></td></tr>
-                  <tr><td data-label="Dimension"><strong>Cold Compile Speed</strong></td><td data-label="Workload">16 benchmarks median (<code>TAUT_NO_CACHE=1</code>)</td><td data-label="Annotations" class="num-col">Includes L0/L1 verify</td><td data-label="Result" class="num-col">check <strong>34.4 ms</strong> · AOT <strong>314.4 ms</strong></td><td data-label="Receipt">vs C <code>127.3 ms</code> · Rust <code>114.9 ms</code> · Go <code>99.0 ms</code></td></tr>
-                </tbody>
-              </table>
-            </div>
-<!-- END AUTO-GENERATED:BENCH_GPU_PYTHON_PANEL -->
-          </div>
-
-          <div id="bench-ai" class="tab-panel" role="tabpanel" hidden>
-            <div class="chart-figure">
-              <img src="./charts/bench_ai_multimodal.svg" alt="100% Pure-Taut Metal AI benchmarks across LLM serving, Whisper ASR, Kokoro TTS, and SmolVLM2 VLM on Apple M4 Max" width="980" height="520" loading="lazy">
-            </div>
-            <div class="chart-grid">
-              <div class="chart-card">
-                <h3>LLM Serving Cold Ready Time (<code>Llama-3.2-1B</code>)</h3>
-                <p class="chart-sub">Seconds from process launch to ready HTTP/SSE server (lower is faster)</p>
-                <div class="bar-list">
-                  <div class="bar-row is-taut"><div class="bar-meta"><strong>Pure-Taut vLLM (520 KiB)</strong><span class="val">0.57 s</span></div><div class="bar-track"><div class="bar-fill" style="--pct:2.5%;"></div></div></div>
-                  <div class="bar-row is-c"><div class="bar-meta"><span>llama.cpp Metal (41 MiB)</span><span class="val">6.44 s</span></div><div class="bar-track"><div class="bar-fill" style="--pct:12.2%;"></div></div></div>
-                  <div class="bar-row"><div class="bar-meta"><span>mistral.rs 0.9 (155 MiB)</span><span class="val">29.79 s</span></div><div class="bar-track"><div class="bar-fill" style="--pct:56.2%;"></div></div></div>
-                  <div class="bar-row is-go"><div class="bar-meta"><span>vllm-mlx 0.5 (1.5 GiB)</span><span class="val">52.96 s</span></div><div class="bar-track"><div class="bar-fill" style="--pct:100%;"></div></div></div>
-                </div>
-              </div>
-              <div class="chart-card">
-                <h3>SmolVLM2-500M Decode Speed (<code>scene_bee</code>)</h3>
-                <p class="chart-sub">Warm decode tokens/sec (higher is faster · 64/64 exact tokens)</p>
-                <div class="bar-list">
-                  <div class="bar-row is-taut"><div class="bar-meta"><strong>Pure-Taut Metal (103 MiB RSS)</strong><span class="val">244.7 tok/s (260 quiet)</span></div><div class="bar-track"><div class="bar-fill" style="--pct:100%;"></div></div></div>
-                  <div class="bar-row is-c"><div class="bar-meta"><span>Apple MLX mlx_vlm (1,464 MiB)</span><span class="val">135.6 tok/s (383 quiet)</span></div><div class="bar-track"><div class="bar-fill" style="--pct:55.4%;"></div></div></div>
-                  <div class="bar-row"><div class="bar-meta"><span>PyTorch MPS FP16 (3,323 MiB)</span><span class="val">47.7 tok/s</span></div><div class="bar-track"><div class="bar-fill" style="--pct:19.5%;"></div></div></div>
-                  <div class="bar-row is-go"><div class="bar-meta"><span>PyTorch CPU FP32 (2,261 MiB)</span><span class="val">17.6 tok/s</span></div><div class="bar-track"><div class="bar-fill" style="--pct:7.2%;"></div></div></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div id="bench-table" class="tab-panel" role="tabpanel" hidden>
-<!-- BEGIN AUTO-GENERATED:BENCH_FULL_TABLE -->
-            <div class="table-wrapper" tabindex="0" role="region" aria-label="Full systems, compiler, formal verification, GPU, Python and AI benchmarks">
-              <table class="data-table stack-mobile">
-                <thead>
-                  <tr>
-                    <th>Workload</th>
-                    <th>Model / Suite</th>
-                    <th>Parity / Verification</th>
-                    <th class="num-col">Cold / Latency</th>
-                    <th class="num-col">Warm Speed</th>
-                    <th class="num-col">Peak RSS / Size</th>
-                    <th>Comparison</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr class="highlight-row"><td data-label="Workload"><strong>CPU + Stdlib (16x)</strong></td><td data-label="Model"><code>benchmarks/</code> (Core 9 + 7 Containers)</td><td data-label="Parity">Exact checksums · <strong>1,538</strong> auto proofs · <code>live=0</code></td><td data-label="Cold" class="num-col">34.4 ms check</td><td data-label="Warm" class="num-col"><strong>0.92&times; C</strong> (0.82&times; containers)</td><td data-label="Size" class="num-col">32.8&ndash;51.7 KB (med 33.9)</td><td data-label="Comparison"><strong>0.91&times; Rust</strong> · <strong>1.89&times; faster than Go</strong> · HTTP C10K 104.8 KB</td></tr>
-                  <tr class="highlight-row"><td data-label="Workload"><strong>Metal Tile-IR GPU</strong></td><td data-label="Model"><code>tile_*_generated.h</code> (Apple M4 Max)</td><td data-label="Parity">err <code>0.0000</code> GEMM / <code>0.00002</code> FlashAttn-2</td><td data-label="Cold" class="num-col">1.17 ms (2048&sup3;)</td><td data-label="Warm" class="num-col"><strong>14.70 TFLOPS</strong> GEMM · <strong>10.09</strong> FlashAttn-2</td><td data-label="Size" class="num-col">473.1 / 622.1 GB/s</td><td data-label="Comparison"><strong>98.4% of Apple MPS</strong> · <strong>86.6% BW</strong> RMSNorm · CUDA SM89/90/120</td></tr>
-                  <tr><td data-label="Workload"><strong>Python 3.14t No-GIL</strong></td><td data-label="Model"><code>--export python</code> (PEP 703 + PEP 517)</td><td data-label="Parity"><code>gil_not_used=True</code> · <code>live=0</code></td><td data-label="Cold" class="num-col">937 ms build</td><td data-label="Warm" class="num-col"><strong>212.6&times;</strong> 1T · <strong>7.94&times;</strong> 8T</td><td data-label="Size" class="num-col">93.4 KB <code>.so</code></td><td data-label="Comparison"><strong>44.5&times;</strong> zero-copy dot · self-contained <code>pyproject.toml</code> wheel</td></tr>
-                  <tr><td data-label="Workload"><strong>LLM Serving (B=16)</strong></td><td data-label="Model"><code>Llama-3.2-1B-Q8</code> (Pure-Taut Metal)</td><td data-label="Parity">100% char-identical SSE</td><td data-label="Cold" class="num-col">574 ms</td><td data-label="Warm" class="num-col"><strong>612.9 tok/s</strong> (415+ Q4_0 1-req)</td><td data-label="Size" class="num-col">315 MiB</td><td data-label="Comparison"><strong>1.47&times; faster</strong> &amp; <strong>5.5&times; lower RSS</strong> than <code>llama.cpp</code></td></tr>
-                  <tr><td data-label="Workload"><strong>Multimodal VLM</strong></td><td data-label="Model"><code>SmolVLM2-500M</code></td><td data-label="Parity">64/64 exact tokens, cos 0.999998</td><td data-label="Cold" class="num-col">556 ms</td><td data-label="Warm" class="num-col">260 tok/s (39.5 ms TTFT)</td><td data-label="Size" class="num-col">103.4 MiB</td><td data-label="Comparison"><strong>14&times; lower RSS</strong> than MLX, <strong>32&times; lower</strong> &amp; <strong>5.1&times; faster</strong> than PyTorch MPS</td></tr>
-                  <tr><td data-label="Workload"><strong>Speech TTS &amp; ASR</strong></td><td data-label="Model"><code>Kokoro-82M</code> &amp; <code>Whisper-Tiny</code></td><td data-label="Parity">Mel cos 0.999981 · 0% WER</td><td data-label="Cold" class="num-col">275–286 ms</td><td data-label="Warm" class="num-col">87.6&times; RT TTS · 102.4&times; RT ASR</td><td data-label="Size" class="num-col">148–486 MiB</td><td data-label="Comparison"><strong>4.0&times; faster</strong> than PyTorch MPS (TTS) · <strong>3.2&times;</strong> than <code>whisper.cpp</code> (ASR)</td></tr>
-                  <tr><td data-label="Workload"><strong>Formal Protocol</strong></td><td data-label="Model"><code>EffectBudgetProtocol</code></td><td data-label="Parity">1,846/1,846 states vs TLC 2.19</td><td data-label="Cold" class="num-col">&lt; 50 ms</td><td data-label="Warm" class="num-col">Shared-MIR BFS + Tarjan SCC</td><td data-label="Size" class="num-col">0 B ghost</td><td data-label="Comparison">7 invariants + SF liveness + TLA+ / Quint export on prod MIR</td></tr>
-                  <tr class="highlight-row"><td data-label="Workload"><strong>Compiler Scale (10.7k LOC)</strong></td><td data-label="Model"><code>benchmarks/compiler_scale/</code> (642 fns)</td><td data-label="Parity">4,129 proofs verified</td><td data-label="Cold" class="num-col">440.5 ms par</td><td data-label="Warm" class="num-col"><strong>146.9 ms</strong> 1-fn · <strong>66.9 ms</strong> warm</td><td data-label="Size" class="num-col">98.0 ms O2</td><td data-label="Comparison"><strong>5.95&times;</strong> par · <strong>39.2&times;</strong> warm · <strong>18.3&times;</strong> <code>fastbin_v1</code></td></tr>
-                  <tr><td data-label="Workload"><strong>Stage-3 Self-Host</strong></td><td data-label="Model"><code>verify_fixed_point.sh</code> (0% Rust)</td><td data-label="Parity">SHA-256(Stage-3) == SHA-256(Stage-4)</td><td data-label="Cold" class="num-col">3776 ms</td><td data-label="Warm" class="num-col">Bit-exact fixed point</td><td data-label="Size" class="num-col">19.74 MB <code>taut</code></td><td data-label="Comparison">Full self-hosted compiler + CI fixed-point gate on Linux &amp; macOS</td></tr>
-                </tbody>
-              </table>
-            </div>
-<!-- END AUTO-GENERATED:BENCH_FULL_TABLE -->
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-bordered" id="ladder">
-      <div class="container">
-        <div class="section-intro">
-          <h2>Progressive formalism: pay only for what you prove</h2>
-          <p>Start with clean everyday code. Add stronger static guarantees only on the modules that need them.</p>
-        </div>
-        <div class="ladder-list">
-          <article class="ladder-step">
-            <div class="ladder-level"><span class="badge badge-neutral">Level 0</span><span style="font-size:.82rem;color:var(--muted);">Everyday Code</span></div>
-            <div>
-              <h3>Zero Extra Syntax — Automatic Safety</h3>
-              <p>Ordinary records, enums, exhaustive <code>match</code>, and <code>mutate</code> — with automatic zero-GC Perceus memory safety, automatic loop bounds elision, and <code>nsw</code> overflow proofs at 0% annotation burden.</p>
-            </div>
-            <pre class="ladder-snippet"><code data-lang="taut">var next = cart
-mutate next { next.total = total }</code></pre>
-          </article>
-
-          <article class="ladder-step">
-            <div class="ladder-level"><span class="badge badge-ok">Level 1</span><span style="font-size:.82rem;color:var(--muted);">Local Contracts</span></div>
-            <div>
-              <h3>Types That Enforce Invariants</h3>
-              <p>Add <code>where</code>, <code>requires</code>, and <code>ensures</code> to prove bounds and ranges in L0 / Z3 before runtime.</p>
-            </div>
-            <pre class="ladder-snippet"><code data-lang="taut">type Percent = Int where 0 &lt;= self &amp;&amp; self &lt;= 100
-pure fn remaining(used Percent) Percent { 100 - used }</code></pre>
-          </article>
-
-          <article class="ladder-step">
-            <div class="ladder-level"><span class="badge badge-info">Level 2</span><span style="font-size:.82rem;color:var(--muted);">Protocols &amp; Ghost</span></div>
-            <div>
-              <h3>Executable Model Checking</h3>
-              <p>Exhaustively verify concurrency, crashes, <code>WF</code>/<code>SF</code> liveness, and erased <code>ghost</code> history on production MIR.</p>
-            </div>
-            <pre class="ladder-snippet"><code data-lang="taut" data-taut="no_run">pub record Ledger { balance Int, @ghost ever_settled Bool } // 0 B runtime, E0703
-pub pure fn safe_inv(l Ledger) Bool { l.balance &gt;= 0 }</code></pre>
-          </article>
-
-          <article class="ladder-step">
-            <div class="ladder-level"><span class="badge badge-warn">Level 3</span><span style="font-size:.82rem;color:var(--muted);">Hardware &amp; Audit</span></div>
-            <div>
-              <h3>Verified Kernels &amp; Proof Certificates</h3>
-              <p>Prove GPU write-disjointness, constant-space <code>@mem.fip</code> reuse, and independently replay <code>.smt2</code> proofs.</p>
-            </div>
-            <pre class="ladder-snippet"><code data-lang="taut" data-taut="no_run">import std.nn.gpu
-@gpu.kernel(grid_x = 8, grid_y = 1, grid_z = 1, group_x = 4, group_y = 1, group_z = 1)
-pub fn saxpy(x List[Float32], inout out List[Float32]) { out[gpu_global_id_x()] = x[gpu_global_id_x()] }</code></pre>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-white" id="explore">
-      <div class="container examples-layout">
-        <div class="section-intro">
-          <h2>Documentation &amp; Ecosystem</h2>
-          <p>Everything you need from your first five minutes to full specification, stdlib modules, error codes, and CI packaging.</p>
-        </div>
-        <div class="example-links">
-          <a href="./playground/">
-            <span><strong>Interactive Playground</strong><span>Run real zero-annotation bounds/nsw proofs, L0 verification, ghost E0703, Shared-MIR execution, BFS + Tarjan-SCC model checking, and TLA+ / Quint export right in your browser.</span></span>
-            <span class="link-kind">Interactive</span>
-          </a>
-          <a href="./ai-demo/">
-            <span><strong>Live Browser Multilingual LLM Demo</strong><span>Load and chat with verified quantized models (Gemma-4-E2B-IT, Qwen3.5-2B, Gemma-3-1B-IT, Qwen3.5-0.8B) directly in your browser with local cache tracking.</span></span>
-            <span class="link-kind">WebGPU / CPU</span>
-          </a>
-          <a href="./guide/">
-            <span><strong>Getting Started &amp; Installation Guide</strong><span>Release binaries across 9 targets, Homebrew Tap (<code>taut-lang/tap/taut</code>), WinGet, Scoop, AUR, Gemfury APT/YUM, GitHub Action <code>setup-taut@v1</code>, LSP, and shared global cache.</span></span>
-            <span class="link-kind">Guide</span>
-          </a>
-          <a href="./spec/">
-            <span><strong>Complete Language Specification</strong><span>Full formal syntax, zero-annotation &amp; Farkas verification, <code>io[Cap]</code> / <code>phase(store)</code>, first-class SIMD, StateMachine/Quint/ghost semantics, GPU Tile-IR &amp; PEP 703 Python FFI.</span></span>
-            <span class="link-kind">Specification</span>
-          </a>
-          <a href="./cookbook/">
-            <span><strong>Practical Cookbook</strong><span>12 end-to-end recipes covering refinements, EffectBudget + ghost, WF/SF liveness, @ffi.repr(C)/@mem.fip, GPU kernels, PyTorch/std/nn, Llama inference &amp; training, Python interop, and PEP 703 No-GIL wheels.</span></span>
-            <span class="link-kind">12 Recipes</span>
-          </a>
-          <a href="./stdlib/">
-            <span><strong>Standard Library Reference</strong><span>Auto-generated searchable catalog of all 27 <code>std/</code> namespaces (107 modules): collections, cyclic_graph, ai, nn, gpu, simd, net, web, db, ui, verify, lock, evolve, and more.</span></span>
-            <span class="link-kind">27 Namespaces</span>
-          </a>
-          <a href="./references/">
-            <span><strong>References Hub (CLI, Error Codes, Attributes &amp; ADRs)</strong><span>Auto-generated from compiler sources: every CLI flag, active diagnostic code, domain <code>pub attr</code>, ADR, and ecosystem package.</span></span>
-            <span class="link-kind">Auto-Synced</span>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-warm">
-      <div class="container start-inner">
-        <div>
-          <h2>Verify your first Taut program in 10 seconds</h2>
-          <p>Launch the Playground directly in your browser or install a pre-built release binary for macOS, Linux, or Windows.</p>
-        </div>
-        <div style="display:flex;gap:.75rem;flex-wrap:wrap;">
-          <a class="button button-primary" href="./playground/">Open Playground</a>
-          <a class="button button-secondary" href="./guide/">Install CLI</a>
         </div>
       </div>
     </section>
@@ -669,144 +474,22 @@ pub fn saxpy(x List[Float32], inout out List[Float32]) { out[gpu_global_id_x()] 
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span>Taut</a>
-      <div class="footer-links">
-        <a href="./guide/">Guide</a>
-        <a href="./spec/">Spec</a>
-        <a href="./cookbook/">Cookbook</a>
-        <a href="./stdlib/">Stdlib</a>
-        <a href="./references/">References</a>
-        <a href="./playground/">Playground</a>
-        <a href="https://github.com/taut-lang/taut">GitHub</a>
-      </div>
-      <span>Open source under the MIT License.</span>
+      <a class="brand" href="./">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Taut-Lang</span>
+      </a>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/taut/">Taut</a>
+        <a href="/taut/playground/">Playground</a>
+        <a href="/kova/">Kova</a>
+        <a href="https://github.com/taut-lang/plumb">Plumb</a>
+        <a href="https://github.com/taut-lang/anvil">Anvil</a>
+        <a href="https://github.com/taut-lang/p9ir">p9ir</a>
+        <a href="https://github.com/taut-lang/wasmvm">WasmVM</a>
+        <a href="https://github.com/taut-lang/taut/blob/main/docs/verification-defect-ledger.md">Defect Ledger</a>
+        <a href="https://github.com/taut-lang">GitHub Organization</a>
+      </nav>
     </div>
   </footer>
-
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const root = document.getElementById("hero-demo");
-      if (!root || !window.TAUT_PRESETS) return;
-
-      const tabs = Array.from(root.querySelectorAll("[data-hero-tab]"));
-      const codeEl = document.getElementById("hero-code");
-      const fileEl = document.getElementById("hero-filename");
-      const cmdEl = document.getElementById("hero-cmd");
-      const openPg = document.getElementById("hero-open-pg");
-      const outEl = document.getElementById("hero-output");
-      const pillEl = document.getElementById("hero-wasm-pill");
-      const runBtn = document.getElementById("hero-run-wasm");
-
-      let currentPreset = null;
-      let wasmReady = false;
-
-      function esc(s) {
-        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      }
-
-      function previewSnippet(src) {
-        const lines = src.trim().split("\n");
-        if (lines.length <= 24) return lines.join("\n");
-        return lines.slice(0, 23).join("\n") + "\n// ... (" + (lines.length - 23) + " more lines — open in Playground for full view)";
-      }
-
-      async function verifyCurrentInWasm() {
-        if (!currentPreset || !window.TautWasm) return;
-        outEl.innerHTML = `<p><strong>RUN</strong> <span>Checking <code>${esc(currentPreset.id)}.taut</code>...</span></p>`;
-        try {
-          const action = currentPreset.defaultAction || "check";
-          const res = await window.TautWasm.exec(action, currentPreset.source, null, "./playground/taut_playground.wasm");
-          const ms = res._elapsed_ms != null ? ` (${res._elapsed_ms} ms)` : "";
-          root.classList.toggle("demo-invalid", !res.ok);
-          if (res.ok) {
-            if (action === "modelcheck" && res.model_check_cases && res.model_check_cases.length) {
-              const states = res.summary ? res.summary.modelcheck_states : 0;
-              const cases = res.model_check_cases.map((c) => `${c.case_name} [${c.verdict}, ${c.states_explored} states]`).join(" · ");
-              outEl.innerHTML = `<p><strong>PASS</strong> <span>${res.model_check_cases.length} checks, ${states} states explored${esc(ms)}.</span></p><p style="opacity:.85;font-family:var(--mono);font-size:.8rem;">${esc(cases)}</p>`;
-            } else if (action === "run") {
-              const s = res.summary || {};
-              const l0 = s.l0_proofs || 0;
-              const autoParts = [];
-              if (s.bounds_checks_elided) autoParts.push(`${s.bounds_checks_elided} bounds elided`);
-              if (s.overflow_free_ops) autoParts.push(`${s.overflow_free_ops} nsw`);
-              const proofDesc = autoParts.length ? `${l0} L0 + ${autoParts.join(", ")}` : `${l0} L0 proof(s)`;
-              outEl.innerHTML = `<p><strong>PASS</strong> <span>${esc(proofDesc)} discharged${esc(ms)}. Executed <code>${esc(res.run_entry)}()</code> &rarr; <code>${esc(res.run_value)}</code> (stdout: <code>${esc((res.stdout || []).join(", "))}</code>).</span></p>`;
-            } else {
-              const s = res.summary || {};
-              const l0 = s.l0_proofs || 0;
-              const autoN = s.zero_annotation_proofs || 0;
-              const suffix = autoN ? ` + ${autoN} zero-annot. auto` : "";
-              outEl.innerHTML = `<p><strong>PASS</strong> <span>${l0} proof(s)${suffix} discharged cleanly${esc(ms)}.</span></p>`;
-            }
-          } else if (res.diagnostics && res.diagnostics.length) {
-            const d = res.diagnostics[0];
-            outEl.innerHTML = `<p><strong>${esc(d.code)}</strong> <span>${esc(d.message)} (line ${d.line})${esc(ms)}.</span></p>`;
-          } else {
-            outEl.innerHTML = `<p><strong>ERR</strong> <span>${esc(res.error || "Verification failed")}${esc(ms)}.</span></p>`;
-          }
-        } catch (err) {
-          outEl.innerHTML = `<p><strong>INFO</strong> <span>Open <a href="./playground/#preset=${encodeURIComponent(currentPreset.id)}" style="color:#f7bb94;">Playground</a> to run this snippet interactively.</span></p>`;
-        }
-      }
-
-      function selectTab(id, autoRun) {
-        const preset = window.TAUT_PRESETS.find((p) => p.id === id) || window.TAUT_PRESETS[0];
-        if (!preset) return;
-        currentPreset = preset;
-        tabs.forEach((t) => {
-          const active = t.dataset.heroTab === preset.id;
-          t.setAttribute("aria-selected", String(active));
-          t.tabIndex = active ? 0 : -1;
-        });
-        fileEl.textContent = `${preset.id}.taut`;
-        const snippet = previewSnippet(preset.source);
-        if (window.TautHighlight) {
-          codeEl.innerHTML = window.TautHighlight.highlight(snippet, "taut");
-        } else {
-          codeEl.textContent = snippet;
-        }
-        const cmdWord = preset.defaultAction === "run" ? "run" : (preset.defaultAction === "modelcheck" ? "modelcheck" : "check");
-        cmdEl.innerHTML = `<span class="prompt" aria-hidden="true">$</span> taut ${cmdWord} ${esc(preset.id)}.taut`;
-        openPg.href = `./playground/#preset=${encodeURIComponent(preset.id)}`;
-        root.classList.toggle("demo-invalid", preset.id === "ghost-leak");
-        if (autoRun && wasmReady) {
-          verifyCurrentInWasm();
-        } else {
-          outEl.innerHTML = `<p><strong>READY</strong> <span>${esc(preset.description)}</span></p>`;
-        }
-      }
-
-      tabs.forEach((tab, idx) => {
-        tab.addEventListener("click", () => selectTab(tab.dataset.heroTab, true));
-        tab.addEventListener("keydown", (e) => {
-          let next = null;
-          if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
-          else if (e.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
-          if (next !== null) {
-            e.preventDefault();
-            tabs[next].focus();
-            selectTab(tabs[next].dataset.heroTab, true);
-          }
-        });
-      });
-
-      runBtn.addEventListener("click", verifyCurrentInWasm);
-      selectTab("refinements", false);
-
-      if (window.TautWasm) {
-        window.TautWasm.info("./playground/taut_playground.wasm")
-          .then((info) => {
-            wasmReady = true;
-            pillEl.className = "badge badge-ok";
-            pillEl.textContent = `Taut v${info.version} live`;
-            verifyCurrentInWasm();
-          })
-          .catch(() => {
-            pillEl.className = "badge badge-neutral";
-            pillEl.textContent = "Static preview";
-          });
-      }
-    });
-  </script>
 </body>
 </html>
