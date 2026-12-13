@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://taut-lang.github.io/metrics.schema.json",
+  "title": "Taut-Lang Ecosystem Project Metrics (D-53 Tiered Verification & Conformance Schema)",
+  "description": "Strict D-53-compliant CI metrics contract for Taut-Lang subsites. Separates heterogeneous verification layers (proved_lean4, proved_z3_l0, model_checks, static_validators, unknown, skipped, refuted) and explicitly forbids conflated proof sums.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project",
+    "repo",
+    "commit_sha",
+    "generated_at",
+    "status",
+    "verification",
+    "conformance",
+    "benchmarks"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "project": {
+      "type": "string",
+      "enum": ["taut", "kova", "plumb", "anvil", "p9ir", "wasmvm", "spindle"]
+    },
+    "repo": {
+      "type": "string",
+      "pattern": "^taut-lang/[a-z0-9._-]+$"
+    },
+    "commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["live", "active", "planned"]
+    },
+    "milestone": {
+      "type": "string",
+      "maxLength": 40
+    },
+    "verification": {
+      "type": "object",
+      "description": "D-53 tiered verification receipt summary. Heterogeneous proof layers MUST be reported independently and MUST NOT be summed into a single total_proofs counter.",
+      "additionalProperties": false,
+      "required": [
+        "proved_lean4",
+        "proved_z3_l0",
+        "model_checks",
+        "static_validators",
+        "unknown",
+        "skipped",
+        "refuted"
+      ],
+      "properties": {
+        "proved_lean4": {
+          "$ref": "#/$defs/lean4Layer"
+        },
+        "proved_z3_l0": {
+          "$ref": "#/$defs/smtLayer"
+        },
+        "model_checks": {
+          "$ref": "#/$defs/modelCheckLayer"
+        },
+        "static_validators": {
+          "$ref": "#/$defs/staticValidatorLayer"
+        },
+        "unknown": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Count of obligations with solver Unknown / timeout / budget exhaustion."
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Count of obligations explicitly skipped or out of verifier scope."
+        },
+        "refuted": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Count of obligations refuted by a concrete counterexample (must be 0 on passing CI)."
+        },
+        "trust_boundaries": {
+          "type": "array",
+          "description": "Explicitly declared unverified trust boundaries (e.g. C11 shims, FFI externs, @verify.opaque).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "scope"],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "unsafe_block",
+                  "unsafe_fn",
+                  "extern_ffi",
+                  "unverified_c_src",
+                  "opaque_spec",
+                  "ir_level_scope_only"
+                ]
+              },
+              "scope": { "type": "string", "minLength": 1 },
+              "count": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "conformance": {
+      "type": "array",
+      "description": "External specification and differential conformance test suites.",
+      "items": {
+        "$ref": "#/$defs/conformanceEntry"
+      }
+    },
+    "benchmarks": {
+      "type": "array",
+      "description": "Reproducible performance, compile-time, binary-size, and RSS measurements.",
+      "items": {
+        "$ref": "#/$defs/benchmarkEntry"
+      }
+    }
+  },
+  "$defs": {
+    "lean4Layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["theorems", "sorry_count", "axiom_count"],
+      "properties": {
+        "theorems": { "type": "integer", "minimum": 0 },
+        "sorry_count": { "type": "integer", "minimum": 0 },
+        "axiom_count": { "type": "integer", "minimum": 0 },
+        "lean_version": { "type": "string" }
+      }
+    },
+    "smtLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["l0_fast", "l1_z3", "strict_overflow"],
+      "properties": {
+        "l0_fast": { "type": "integer", "minimum": 0 },
+        "l1_z3": { "type": "integer", "minimum": 0 },
+        "alive2_equivalence": { "type": "integer", "minimum": 0 },
+        "strict_overflow": { "type": "boolean" }
+      }
+    },
+    "modelCheckLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["models_verified", "states_explored", "deadlock_free_models"],
+      "properties": {
+        "models_verified": { "type": "integer", "minimum": 0 },
+        "states_explored": { "type": "integer", "minimum": 0 },
+        "deadlock_free_models": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "staticValidatorLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["validators_enabled", "checks_passed"],
+      "properties": {
+        "validators_enabled": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "checks_passed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "conformanceEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["suite", "passed", "total"],
+      "properties": {
+        "suite": { "type": "string", "minLength": 1 },
+        "passed": { "type": "integer", "minimum": 0 },
+        "total": { "type": "integer", "minimum": 0 },
+        "skipped": { "type": "integer", "minimum": 0 },
+        "platform": { "type": "string" },
+        "source_url": { "type": "string", "format": "uri" }
+      }
+    },
+    "benchmarkEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value", "unit", "target"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "value": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1 },
+        "baseline_name": { "type": "string" },
+        "baseline_value": { "type": "number" },
+        "target": { "type": "string", "minLength": 1 },
+        "hardware": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,18 +1,11 @@
-name: Deploy Taut Site
+name: Deploy Ecosystem Portal
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
-  schedule:
-    - cron: '0 */6 * * *'
   workflow_dispatch:
-    inputs:
-      ref:
-        description: 'Branch, tag, or commit SHA in taut-lang/taut to deploy (leave empty to deploy main)'
-        required: false
-        default: 'main'
-  repository_dispatch:
-    types: [sync-taut-site]
 
 permissions:
   contents: read
@@ -24,53 +17,21 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
-      - name: Checkout taut-lang/taut source
+      - name: Checkout ecosystem portal
         uses: actions/checkout@v4
+
+      - name: Setup Node.js (for JS syntax validation)
+        uses: actions/setup-node@v4
         with:
-          repository: taut-lang/taut
-          ref: ${{ inputs.ref || 'main' }}
+          node-version: '22'
 
-      - name: Install Rust stable + wasm32 target
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-unknown-unknown
+      - name: Verify portal HTML, JS, legacy redirects, D-53 schema & zero binary bloat
+        run: python3 scripts/verify_site.py
 
-      - name: Install Z3, LLVM/Clang, LLD & Binaryen (wasm-opt)
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y z3 clang llvm lld binaryen libsqlite3-dev libssl-dev libcurl4-openssl-dev
-
-      - name: Cache Rust build
-        uses: Swatinem/rust-cache@v2
-        with:
-          key: ghio-full-site-ubuntu-latest
-
-      - name: Build release taut compiler & compile Browser AI Demo (Wasm32 + WGSL) fresh
-        run: |
-          cargo build --release --bin taut
-          bash scripts/build_site_ai_demo.sh
-
-      - name: Auto-generate site sections & rebuild taut_playground.wasm fresh (wasm-opt -Oz)
-        run: |
-          python3 scripts/sync_site.py
-          bash scripts/build_wasm_playground.sh
-
-      - name: Verify built Playground WASM & Browser AI Demo artifacts
-        run: |
-          test -s site/playground/taut_playground.wasm
-          test -s site/ai-demo/taut_ai_engine.wasm
-          test -s site/ai-demo/taut_ai_kernels.wgsl
-          node --input-type=module -e '
-            import fs from "node:fs";
-            import { loadTautWasm } from "./site/ai-demo/taut_ai_engine.mjs";
-            const eng = await loadTautWasm(fs.readFileSync("site/ai-demo/taut_ai_engine.wasm"));
-            if (eng.liveObjects() !== 0) throw new Error("Expected liveObjects=0");
-            console.log("AI Demo WASM verified fresh:", fs.statSync("site/ai-demo/taut_ai_engine.wasm").size, "B");
-          '
-
-      - name: Stamp content-hash cache-busting version on static assets
+      - name: Stamp content-hash cache-busting query string on static assets
+        if: github.event_name != 'pull_request'
         run: |
           python3 - <<'PY'
           import hashlib, pathlib, re
@@ -82,28 +43,34 @@ jobs:
                   h.update(str(p.relative_to(root)).encode())
                   h.update(p.read_bytes())
           v = h.hexdigest()[:10]
-          print(f"Asset content hash: {v}")
+          print(f"Portal asset content hash: {v}")
 
-          pat = re.compile(r'((?:\.\.?/)+(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.(?:js|css|wasm|svg))(?=["\'])')
-          for p in sorted(root.rglob("*")):
-              if p.suffix in (".html", ".js"):
-                  txt = p.read_text(encoding="utf-8")
-                  new_txt, n = pat.subn(rf"\1?v={v}", txt)
-                  if n:
-                      p.write_text(new_txt, encoding="utf-8")
-                      print(f"  cache-busted {p}: {n} URL(s)")
+          pat = re.compile(r'((?:href|src)=["\'](?:\./|/)[A-Za-z0-9_.-]+\.(?:js|css|svg))(["\'])')
+          for p in sorted(root.rglob("*.html")):
+              txt = p.read_text(encoding="utf-8")
+              new_txt, n = pat.subn(rf"\1?v={v}\2", txt)
+              if n:
+                  p.write_text(new_txt, encoding="utf-8")
+                  print(f"  cache-busted {p}: {n} URL(s)")
           PY
 
+      - name: Re-verify stamped site links
+        if: github.event_name != 'pull_request'
+        run: python3 scripts/verify_site.py
+
       - name: Configure Pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
 
-      - name: Upload site artifact
+      - name: Upload portal site artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:
           path: site
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
