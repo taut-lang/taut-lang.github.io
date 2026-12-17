@@ -1,0 +1,12 @@
+import std.lock
+
+@lock.lattice
+pub enum Lock {
+    Task
+    Page
+}
+
+@lock.acquires(Lock.Page, Lock.Task)
+pub fn reclaim(id Int) Int {
+    id
+}

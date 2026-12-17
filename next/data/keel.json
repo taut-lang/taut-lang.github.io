@@ -1,0 +1,72 @@
+{
+  "project": "keel",
+  "revision": "efdc985a5d906713a8bfc667e9be71f0b53a7011",
+  "path": "README.md",
+  "unit": "B",
+  "title": [
+    "Tiered OS ELF32 / ELF64 section sizes by profile",
+    "分层 OS 各档位 ELF32 / ELF64 分段字节数"
+  ],
+  "method": [
+    "Freestanding ELF32/ELF64 section sizes in bytes across keel-mcu32 (32-bit MCU, LLVM -Oz, 2,560 B SRAM, 0 B RamFS), keel-bare (64-bit no-MMU, Zero-LLVM Kova), and keel-micro (64-bit hardware-MMU microkernel + ksh, Zero-LLVM Kova). All images link with 0 undefined symbols and pass live QEMU verification.",
+    "面向 keel-mcu32（32 位 MCU，LLVM -Oz，2,560 B SRAM、0 B RamFS）、keel-bare（64 位无 MMU，零 LLVM Kova）与 keel-micro（64 位硬件 MMU 微内核 + ksh，零 LLVM Kova）的独立 ELF32/ELF64 分段字节数。全部镜像零未定义符号并通过真实 QEMU 验证。"
+  ],
+  "columns": [
+    ".text",
+    ".rodata",
+    ".user.text",
+    ".user.rodata"
+  ],
+  "rows": [
+    [
+      "ARM Cortex-M4 (keel-mcu32)",
+      3550,
+      424,
+      0,
+      0
+    ],
+    [
+      "RISC-V 32 (keel-mcu32)",
+      3924,
+      424,
+      0,
+      0
+    ],
+    [
+      "RISC-V 64 (keel-bare · Kova)",
+      29782,
+      928,
+      0,
+      0
+    ],
+    [
+      "AArch64 (keel-bare · Kova)",
+      25284,
+      928,
+      0,
+      0
+    ],
+    [
+      "RISC-V 64 (keel-micro · Kova)",
+      84854,
+      2806,
+      12596,
+      3200
+    ],
+    [
+      "AArch64 (keel-micro · Kova)",
+      65540,
+      2806,
+      11232,
+      3200
+    ]
+  ],
+  "note": [
+    "Keel v0.4.0 boots 10/10 QEMU images with 0 Python/C/Shell tools and a 70/30 formal Pure-Taut arch/ layer. Separately verified by 96/96 strict-wired source pins, 30/30 exhaustive model checks, and 582/582 audited Lean 4 theorems (87 RV64 + 87 AArch64 direct + 408 metatheory, 0 sorry), plus 8/8 live hostile-exploit probes. Static RAM (.bss) is 2,560 B on keel-mcu32, 24,576 B on keel-bare, and 126,976 B (+24,576 B user) on keel-micro.",
+    "Keel v0.4.0 以零 Python/C/Shell 工具链与 70/30 形式化纯 Taut arch/ 层启动全部 10/10 组 QEMU 镜像。独立分层验证包含 96/96 已接入源码钉、30/30 穷举模型检查与 582/582 审计通过的 Lean 4 零 sorry 定理（87 RV64 + 87 AArch64 直出 + 408 元理论），以及 8/8 实时安全探针。静态内存（.bss）分别为 keel-mcu32 2,560 B、keel-bare 24,576 B、keel-micro 126,976 B（+24,576 B 用户态）。"
+  ],
+  "firstColumn": [
+    "Profile & Target",
+    "档位与目标"
+  ]
+}

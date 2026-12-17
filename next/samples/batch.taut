@@ -1,0 +1,16 @@
+pub fn batch(n Int) Int
+    requires 0 <= n && n <= 100
+    ensures result == 100 - n
+{
+    var left = 100
+    var i = 0
+    while i < n
+        invariant 0 <= i && i <= n
+        invariant left + i == 100
+        decreases n - i
+    {
+        left -= 1
+        i += 1
+    }
+    left
+}

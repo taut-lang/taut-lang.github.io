@@ -1,0 +1,19 @@
+import std.verify
+
+@verify.gate
+pub fn check_auth(uid Int) Bool {
+    uid > 0
+}
+
+@verify.requires_gate(check_auth)
+pub fn run_admin(uid Int) Int {
+    uid
+}
+
+pub fn handle(uid Int) Int {
+    if check_auth(uid) {
+        run_admin(uid)
+    } else {
+        0
+    }
+}

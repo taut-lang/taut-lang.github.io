@@ -1,0 +1,14 @@
+@linear
+record Parcel {
+    id Int
+}
+
+impl Parcel {
+    fn sign(self) Int { self.id }
+}
+
+fn deliver(p Parcel) Int {
+    let first = p.sign()
+    let second = p.sign()
+    first + second
+}

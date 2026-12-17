@@ -1,0 +1,62 @@
+{
+  "project": "p9ir",
+  "revision": "ea3e79262fdcf1e2a4c69c5c6b11a8d9a7247afe",
+  "path": "README.md",
+  "unit": "",
+  "title": [
+    "Plan 9 assembly in the Go standard library (6 arches)",
+    "Go 标准库 Plan 9 汇编全量覆盖（6 架构）"
+  ],
+  "method": [
+    "p9ir consumes kova/mod_asm directly and scans untouched Go GOROOT/src .s trees across arm64, amd64, 386, riscv64, arm and wasm. Each (opcode, operand-shape) pair counts as one form.",
+    "p9ir 直接复用 kova/mod_asm，逐版本扫描未修改的 Go 标准库 .s 文件，覆盖 arm64、amd64、386、riscv64、arm 与 wasm 六大架构。每种（操作码，操作数形式）组合计为一种格式。"
+  ],
+  "columns": [
+    [
+      "Files",
+      "完整文件"
+    ],
+    [
+      "Instruction forms",
+      "指令格式"
+    ],
+    [
+      "Instructions",
+      "指令总数"
+    ]
+  ],
+  "rows": [
+    [
+      "Go 1.24.13",
+      "284 / 284",
+      "1,487",
+      "87,357"
+    ],
+    [
+      "Go 1.25.14",
+      "287 / 287",
+      "1,490",
+      "78,216"
+    ],
+    [
+      "Go 1.26.7",
+      "291 / 291",
+      "1,533",
+      "73,786"
+    ],
+    [
+      "Go 1.27.4",
+      "297 / 297",
+      "1,546",
+      "74,510"
+    ]
+  ],
+  "note": [
+    "100% file & instruction coverage with 0 traps across all four Go releases. Semantic equivalence is separately proven by 200/200 Alive2 64-bit Z3 queries and 54/54 dual-implementation QF_ABV UNSAT proofs.",
+    "四个 Go 版本均实现 100% 完整文件与指令翻译且零异常；语义等价由 200/200 Alive2 64 位 Z3 查询与 54/54 双实现 QF_ABV UNSAT 证明独立把关。"
+  ],
+  "firstColumn": [
+    "Release",
+    "版本"
+  ]
+}

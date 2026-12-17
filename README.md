@@ -1,26 +1,39 @@
 # taut-lang.github.io
 
-Official root ecosystem portal for the **[Taut-Lang](https://github.com/taut-lang)** formally verified systems toolchain:
+Official unified bilingual website and ecosystem portal for **[Taut-Lang](https://github.com/taut-lang)** (**https://taut-lang.github.io/**).
 
-- **Ecosystem Portal**: **https://taut-lang.github.io/**
-- **Taut Language & Playground**: **https://taut-lang.github.io/taut/** ([`taut-lang/taut`](https://github.com/taut-lang/taut))
-- **Kova Zero-LLVM Backend**: **https://taut-lang.github.io/kova/** ([`taut-lang/kova`](https://github.com/taut-lang/kova))
-- **Portal Architecture & Rollout Plan**: [`docs/PORTAL_PLAN.md`](docs/PORTAL_PLAN.md)
-- **D-53 Metrics Schema**: [`site/metrics.schema.json`](site/metrics.schema.json)
+## What This Site Serves
+
+- **Ecosystem Home** (`/`) — 4-layer architecture illustration, interactive 9-project Grid & Map views, progressive formal verification overview, and 5-second Playground callout.
+- **All 9 Ecosystem Project Pages** — `/taut/`, `/kova/`, `/carve/`, `/gantry/`, `/pivot/`, `/wasmvm/`, `/keel/`, `/p9ir/`, and `/kit/` (with live commit-pinned benchmark/coverage JSON reports and interactive Kova-compiled `add.wasm` demo).
+- **Formal Verification Guide & Live Lab** (`/taut/verification/`) — L0–L3 progressive ladder, production bug ledger (`DEF-127`, `DEF-139/143`, `DEF-145`, Keel Red-Team 0C/0H/0M), live in-browser Pure-Taut Wasm32 lab, CLI-verified L2 `StateMachine` race traces, and offline Lean 4 receipt replay.
+- **Browser Playground** (`/taut/playground/`) — Powered by the Pure-Taut Wasm32 compiler (`taut_playground.wasm`, 0 imports, Perceus `live_objects == 0`, built fresh in CI — never committed to Git).
+- **Legacy Root Redirects & 404 Routing** — Preserves query strings and hashes for `/playground/`, `/ai-demo/`, `/guide/`, `/docs/`, `/cookbook/`, `/spec/`, `/stdlib/`, `/syntax/`, `/references/`, and `/charts/` → `/taut/...`.
+- **D-53 Metrics Schema** (`/metrics.schema.json`) — Strict non-conflating JSON Schema separating Lean 4, Z3/L0, model checks, static validators, conformance suites, and benchmarks.
 
 ## Repository Layout
 
-- `site/index.html`, `site/style.css`, `site/portal.js`, `site/favicon.svg` — Zero-dependency Ecosystem Portal root site with light/dark theme support and accessible responsive navigation.
-- `site/{playground,ai-demo,guide,cookbook,spec,stdlib,syntax,references,charts}/index.html` & `site/404.html` — Zero-broken-link redirects preserving query strings and hashes for legacy Taut URLs now hosted at `/taut/...`.
-- `site/metrics.schema.json` — Strict `D-53`-compliant JSON Schema separating Lean 4 theorems, Z3/L0 obligations, model checks, static validators, conformance suites, and benchmarks.
-- `scripts/verify_site.py` — CI & local verifier checking JS syntax, internal/redirect links, schema validity, and zero `.wasm` / binary clutter.
+- `next/build.mjs` — Zero-dependency Node.js 20+ static site generator (single source of truth).
+- `next/verify.mjs` — End-to-end verifier checking all pages, `404.html`, legacy redirects, D-53 schema, internal links/anchors, Kova `add.wasm`, Pure-Taut Wasm32 Playground presets (`live_objects == 0`), and optional `--native` CLI + Lean 4 verification.
+- `next/src/` — Bilingual templates, project metadata, handbooks, verification guide, and SVG diagrams.
+- `next/data/` — Commit-pinned project data (`*.json`), `releases.json`, `metrics.schema.json`, and `verification/` Lean 4 evidence bundle.
+- `next/samples/` — Verified `.taut` examples checked against `taut` and Lean 4.
+- `next/assets/` — Shared CSS, fonts, theme/language bootstrap, syntax highlighter, report loader, and Wasm worker bridge.
+- `.github/workflows/pages.yml` — Builds `taut_playground.wasm` and Browser AI Demo fresh from `taut-lang/taut`, compiles `add.wasm` via `kova`, merges `/taut/` and `/kova/` reference manuals, runs `node next/verify.mjs`, and deploys to GitHub Pages.
 
-## Local Verification
+## Local Preview & Verification
 
-```bash
-python3 scripts/verify_site.py
+```sh
+# Local live preview server (outputs to /tmp, never inside the repo)
+./next/preview.sh
+
+# Build & verify into a fresh temporary directory
+rm -rf /tmp/taut-portal-out
+node next/build.mjs /tmp/taut-portal-out
+node next/verify.mjs /tmp/taut-portal-out
+
+# Optional: also verify all CLI samples, Z3 checks, receipts & Lean 4 proofs natively
+node next/verify.mjs /tmp/taut-portal-out --native
 ```
 
-## Deployment
-
-Pushing to `main` (or triggering **Deploy Ecosystem Portal** via `workflow_dispatch`) runs `scripts/verify_site.py`, stamps asset cache-busting hashes, and publishes `site/` directly to `https://taut-lang.github.io/` via GitHub Pages. Pull requests run the verification job without deploying.
+> **Note (`H12`)**: Never commit `.wasm` binaries or local build directories (`preview/`, `dist/`, `build/`). CI builds all Wasm artifacts fresh from source on every run.

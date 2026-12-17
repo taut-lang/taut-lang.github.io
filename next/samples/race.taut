@@ -1,0 +1,77 @@
+import std.verify
+
+pub enum Action {
+    ReadA
+    ReadB
+    SellA
+    SellB
+}
+
+pub enum Reject { Blocked }
+
+pub record BoxOffice {
+    a Bool
+    b Bool
+    sold Int
+}
+
+pub pure fn start() BoxOffice {
+    BoxOffice { a = false, b = false, sold = 0 }
+}
+
+pub pure fn actions(s BoxOffice) List[Action] {
+    [ReadA, ReadB, SellA, SellB]
+}
+
+pub pure fn one_ticket(s BoxOffice) Bool {
+    s.sold <= 1
+}
+
+@verify.model_check(
+    name = "last_ticket",
+    init = start,
+    events = actions,
+    invariants = [one_ticket],
+    max_states = 32
+)
+impl StateMachine for BoxOffice {
+    type Event = Action
+    type Rejection = Reject
+
+    pub pure fn step(self, ev Action) Result[BoxOffice, Reject] {
+        match ev {
+            ReadA => if self.sold == 0 {
+                Ok(BoxOffice { ..self, a = true })
+            } else { Err(Blocked) }
+            ReadB => if self.sold == 0 {
+                Ok(BoxOffice { ..self, b = true })
+            } else { Err(Blocked) }
+            SellA => if self.a {
+                Ok(BoxOffice { ..self, a = false, sold = self.sold + 1 })
+            } else { Err(Blocked) }
+            SellB => if self.b {
+                Ok(BoxOffice { ..self, b = false, sold = self.sold + 1 })
+            } else { Err(Blocked) }
+        }
+    }
+}
+
+fn next(s BoxOffice, ev Action) BoxOffice {
+    match s.step(ev) {
+        Ok(t) => t
+        Err(_) => s
+    }
+}
+
+pub fn main() Int {
+    let s = start()
+    let a = next(s, ReadA)
+    let b = next(a, ReadB)
+    let first = next(b, SellA)
+    let last = next(first, SellB)
+    print(a.sold)
+    print(b.sold)
+    print(first.sold)
+    print(last.sold)
+    0
+}

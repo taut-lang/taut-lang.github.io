@@ -1,0 +1,13 @@
+alias Seats = Int where 0 <= self && self <= 100
+
+fn sell(left Seats, n Seats) Seats
+    requires n > 0 && n <= left
+    ensures result + n == left
+{
+    left - n
+}
+
+pub fn main() Int {
+    print(sell(3, 2))
+    0
+}

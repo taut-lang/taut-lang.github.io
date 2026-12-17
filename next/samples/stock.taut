@@ -1,0 +1,15 @@
+pub record Stock {
+    free Int
+    held Int
+    total Int
+} where free >= 0 && held >= 0 &&
+        free + held == total
+
+pub fn reserve(s Stock, n Int) Stock
+    requires 0 < n && n <= s.free
+    ensures result.held == s.held + n
+    ensures result.total == s.total
+{
+    Stock { ..s, free = s.free - n,
+            held = s.held + n }
+}

@@ -1,0 +1,12 @@
+fn slot(page List[Int], i Int) Int {
+    if i >= 0 && i < page.len() {
+        page[i]
+    } else {
+        -1
+    }
+}
+
+pub fn main() Int {
+    print(slot([42, 73], 1))
+    0
+}
