@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url'
 import { projects } from './src/projects.mjs'
 import { files } from './src/guide.mjs'
 import { page, favicon, presets, legacyRedirects, redirectPage } from './src/pages.mjs'
+import { buildWrappedReferenceDocs } from './src/docs_wrap.mjs'
+import { PROJECT_DOC_ROUTES } from './src/project_docs.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 // Only write into a fresh output directory. In particular, keep Wasm out of Git.
@@ -30,6 +32,10 @@ await write('taut/verification/index.html', page('verification'))
 for (const [slug, titleEn, titleZh, target] of legacyRedirects) {
   await write(slug + '/index.html', redirectPage(slug, titleEn, titleZh, target))
 }
+for (const [relPath, renderFn] of PROJECT_DOC_ROUTES) {
+  await write(relPath, renderFn())
+}
+await buildWrappedReferenceDocs(root, out)
 for (const [id, source] of Object.entries(files)) await write('samples/' + id + '.taut', source + '\n')
 await cp(join(root, 'data/verification'), join(out, 'data/verification'), { recursive: true })
 for (const p of [projects.taut, projects.kova]) await write('samples/' + p.file, p.code + '\n')

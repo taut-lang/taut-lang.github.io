@@ -192,8 +192,8 @@ print(squares(10000))`,
       '零堆分配的分层能力操作系统：从 3.88 KB 32 位 MCU 扩展至 RISC-V / ARM 硬件 MMU 微内核。',
     ],
     metric: [
-      '10/10 QEMU images · 582 Lean 4 (0 sorry) · Red-Team 0C/0H/0M',
-      '10/10 QEMU 镜像 · 582 Lean 4 零 sorry · 红队 0C/0H/0M',
+      '10/10 QEMU images · 595 Lean 4 (0 sorry) · 97 pins · Red-Team 0C/0H/0M',
+      '10/10 QEMU 镜像 · 595 Lean 4 零 sorry · 97 源码钉 · 红队 0C/0H/0M',
     ],
     file: 'ksh',
     code: `keel> help
