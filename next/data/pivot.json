@@ -1,0 +1,63 @@
+{
+  "project": "pivot",
+  "revision": "ce02064cba0a0930b592da3ab998a853efda0005",
+  "path": "README.md",
+  "unit": "ms",
+  "title": [
+    "M10 JIT vs. CPython 3.14.8 (mounted Lib/*.py)",
+    "M10 即时编译对照 CPython 3.14.8（挂载官方 Lib/*.py）"
+  ],
+  "method": [
+    "macOS ARM64 · Pivot M10 (Kova JIT + libkova ABI 710, mounting unmodified official CPython 3.14.8 Lib/*.py) vs. host CPython 3.14.8. Median of 5 runs in ms with exact output parity.",
+    "macOS ARM64 · Pivot M10（Kova JIT + libkova ABI 710，直接挂载未修改的 CPython 3.14.8 Lib/*.py）对照宿主 CPython 3.14.8。五轮中位数，单位为毫秒，校验输出一致。"
+  ],
+  "columns": [
+    "Pivot M10 JIT",
+    "CPython 3.14.8"
+  ],
+  "rows": [
+    [
+      "fib(35)",
+      20.88,
+      660.63
+    ],
+    [
+      "sum_squares(20M)",
+      67.72,
+      760.59
+    ],
+    [
+      "mandelbrot(400)",
+      5.41,
+      215.08
+    ],
+    [
+      "spectral_norm",
+      5.09,
+      380.47
+    ],
+    [
+      "matmul_256 (plain list)",
+      2.15,
+      513.33
+    ],
+    [
+      "mt_compute_4T (no GIL)",
+      73.18,
+      2558.01
+    ],
+    [
+      "dict_list_churn(80k)",
+      3.94,
+      6.07
+    ]
+  ],
+  "note": [
+    "Zero-annotation 4×v128 FMA + BCE hits 238.4× (241.3× in M9) on matmul_256, and 4 free-threaded OS workers scale 3.92× without a GIL (35.0× vs. CPython). Hardened by the DEF-127 4-part formal QSBR lock (0 E0412 across 37 runtime files, 233 Lean 4 theorems with 0 sorry).",
+    "零注解 4×v128 FMA 与边界消除使 matmul_256 提速 238.4×（M9 241.3×），四线程无 GIL 加速 3.92×（对比 CPython 35.0×）。运行时以 DEF-127 四重形式化 QSBR 锁加固（37 个运行时文件 0 E0412，233 条 Lean 4 零 sorry 定理）。"
+  ],
+  "firstColumn": [
+    "Workload",
+    "工作负载"
+  ]
+}

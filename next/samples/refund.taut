@@ -1,0 +1,10 @@
+pub fn refund(left Int, held Int) Int
+    requires 0 < held && held <= 100
+    requires 0 <= left && left + held <= 100
+    ensures result <= 100
+{
+    ghost {
+        assert left + 1 <= left + held
+    }
+    left + 1
+}

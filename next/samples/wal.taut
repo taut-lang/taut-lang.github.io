@@ -1,0 +1,18 @@
+fn acknowledge(requested Int, synced Int,
+               written Int) Int
+    requires 0 <= synced && synced <= written
+    requires 0 <= requested && requested <= written
+    ensures result <= synced
+    ensures result <= requested
+{
+    if requested <= synced {
+        requested
+    } else {
+        synced
+    }
+}
+
+pub fn main() Int {
+    print(acknowledge(9, 7, 10))
+    0
+}

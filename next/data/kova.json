@@ -1,0 +1,77 @@
+{
+  "project": "kova",
+  "revision": "d71bebc223d4b745440693432b807b76e74c52f6",
+  "path": "README.md",
+  "unit": "ms",
+  "title": [
+    "Compile time and runtime vs. LLVM -O2",
+    "编译与执行耗时对照（vs. LLVM -O2）"
+  ],
+  "method": [
+    "Apple Silicon · ARM64 · Median of 15 interleaved runs, in ms. Kova v1.3.4 (Wave 19 P11) used -O3 and LLVM 22 used -O2. The last two columns measure cold compilation from KIR to native executable.",
+    "Apple Silicon · ARM64。交错运行 15 轮取中位数，单位为毫秒。Kova v1.3.4（Wave 19 P11）使用 -O3，LLVM 22 使用 -O2。后两列为从 KIR 到原生可执行文件的冷编译耗时。"
+  ],
+  "columns": [
+    [
+      "Run · Kova",
+      "执行 · Kova"
+    ],
+    [
+      "Run · LLVM",
+      "执行 · LLVM"
+    ],
+    [
+      "Build · Kova",
+      "编译 · Kova"
+    ],
+    [
+      "Build · LLVM",
+      "编译 · LLVM"
+    ]
+  ],
+  "rows": [
+    [
+      "fib(40)",
+      264.19,
+      282.1,
+      11,
+      138
+    ],
+    [
+      "sieve",
+      10.81,
+      11.28,
+      65,
+      304
+    ],
+    [
+      "int_hashmap",
+      14.29,
+      13.78,
+      266,
+      488
+    ],
+    [
+      "list_sort",
+      8.61,
+      7.92,
+      321,
+      531
+    ],
+    [
+      "pod_record_vec",
+      6.41,
+      5.86,
+      81,
+      323
+    ]
+  ],
+  "note": [
+    "Wave 19 P11 (EH-safe SROA/mem2reg/256-slot coloring, post-RA adrp CSE & rodata LICM) cuts sp_mem traffic by 96.0% and stack frame bytes by 94.2% on EH-heavy C++ frames, backed by 4,232 Lean 4 theorems (0 sorry), 395/395 3-ISA encoder totality proofs, and 3-stage DDC self-hosting.",
+    "Wave 19 P11（异常安全 SROA/mem2reg、256 槽位着色与 post-RA adrp CSE）在异常密集函数上削减 96.0% 栈访存与 94.2% 栈帧字节；配合 4,232 条 Lean 4 零 sorry 定理、395/395 三架构编码器完备性证明及三阶段 DDC 自举验证。"
+  ],
+  "firstColumn": [
+    "Workload",
+    "工作负载"
+  ]
+}

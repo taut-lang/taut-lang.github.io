@@ -1,0 +1,12 @@
+pub fn avg(total Int, count Int) Int {
+    if count > 0 {
+        total / count
+    } else {
+        0
+    }
+}
+
+pub fn main() Int {
+    print(avg(100, 4))
+    0
+}

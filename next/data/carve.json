@@ -1,0 +1,84 @@
+{
+  "project": "carve",
+  "revision": "9c4731975228bc4f298837ffc0712bace5c1d475",
+  "path": "README.md",
+  "unit": "ms",
+  "title": [
+    "C and C++ benchmarks vs. Apple Clang 21.0 (-O3)",
+    "C 与 C++ 基准对照（vs. Apple Clang 21.0，-O3）"
+  ],
+  "method": [
+    "macOS ARM64 · Carve M9 (Zero-LLVM Kova backend) vs. Apple Clang 21.0 at -O3. Median of 3 builds and 5 runs, in ms, with bit-exact stdout checksum parity.",
+    "macOS ARM64 · Carve M9（零 LLVM Kova 后端）对照 Apple Clang 21.0（-O3）。编译三轮、执行五轮各取中位数，单位为毫秒，强制校验输出比特一致。"
+  ],
+  "columns": [
+    [
+      "Build · Carve",
+      "编译 · Carve"
+    ],
+    [
+      "Build · Clang",
+      "编译 · Clang"
+    ],
+    [
+      "Run · Carve",
+      "执行 · Carve"
+    ],
+    [
+      "Run · Clang",
+      "执行 · Clang"
+    ]
+  ],
+  "rows": [
+    [
+      "Deflate (C)",
+      32.8,
+      91.9,
+      2.81,
+      2.79
+    ],
+    [
+      "JSON DOM (C)",
+      40.1,
+      90.4,
+      2.56,
+      2.61
+    ],
+    [
+      "C++17 ECS + EH",
+      62.4,
+      104.3,
+      2.7,
+      2.6
+    ],
+    [
+      "C++20 Query",
+      93.9,
+      428.6,
+      2.49,
+      2.51
+    ],
+    [
+      "C++20 JSON + fmt",
+      107.0,
+      380.5,
+      2.07,
+      2.23
+    ],
+    [
+      "C++23 mdspan",
+      23.5,
+      117.8,
+      4.97,
+      3.37
+    ]
+  ],
+  "note": [
+    "Carve beats Apple Clang 21.0 on 8/8 compile speeds (1.67×–5.01×) and 8/8 peak RSS (-26% to -60%), compiles unmodified 140k-LOC sqlite3.c and upstream LLVM 21.1 libc++, and cuts Kova overflow traps by 46.5% (1,529 → 818). Clang stays faster on C++23 mdspan.",
+    "Carve 在 8/8 项编译速度（1.67×–5.01×）与 8/8 项峰值内存（-26% 至 -60%）全面领先 Apple Clang 21.0，可原样编译 14 万行 sqlite3.c 与上游 LLVM 21.1 libc++，并将溢出陷阱减少 46.5%（1,529 → 818）；C++23 mdspan 运行时 Clang 更快。"
+  ],
+  "firstColumn": [
+    "Workload",
+    "工作负载"
+  ]
+}

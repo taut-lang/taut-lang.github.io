@@ -1,0 +1,72 @@
+{
+  "project": "wasmvm",
+  "revision": "6d78521b0361f9fd151973762418dbc7bb5def26",
+  "path": "README.md",
+  "unit": "ms",
+  "title": [
+    "Bytecode Alliance Sightglass (11/11 vs. Wasmtime & V8)",
+    "Bytecode Alliance Sightglass 基准（11/11 胜 Wasmtime 与 V8）"
+  ],
+  "method": [
+    "M4 Max · macOS arm64 · Warm-cache wall median in ms across identical Wasm modules with verified output parity. Compares WasmVM built with Kova -O3 and LLVM -O3 against Wasmtime and Node.js V8.",
+    "M4 Max · macOS arm64。热缓存中位耗时（毫秒），执行相同 Wasm 模块并校验输出一致，对比 Kova -O3 / LLVM -O3 构建的 WasmVM 与 Wasmtime、Node.js V8。"
+  ],
+  "columns": [
+    "Kova -O3",
+    "LLVM -O3",
+    "Wasmtime",
+    "Node.js V8"
+  ],
+  "rows": [
+    [
+      "regex",
+      7.7,
+      7.4,
+      13.1,
+      39.6
+    ],
+    [
+      "gcc-loops",
+      7.8,
+      7.6,
+      14.4,
+      31.4
+    ],
+    [
+      "hashset",
+      8.3,
+      7.4,
+      11.8,
+      88.3
+    ],
+    [
+      "rust-json",
+      8.8,
+      8.9,
+      12.1,
+      33.4
+    ],
+    [
+      "quicksort",
+      8.0,
+      7.5,
+      9.8,
+      32.0
+    ],
+    [
+      "bz2",
+      8.5,
+      8.5,
+      10.5,
+      42.2
+    ]
+  ],
+  "note": [
+    "Passes 259/259 Core 3.0 scripts (12/12 official suites, 82,374 assertions), 72/72 WASI P1, 15/15 wasi-threads, and 153/155 P2/P3 components. Tier-2 Kova JIT sweeps 11/11 Sightglass workloads and scores 52,503 on CoreMark (52,264 warm, 2.67 MiB RSS).",
+    "完整通过 259/259 Core 3.0（12/12 官方套件共 82,374 断言）、72/72 WASI P1、15/15 wasi-threads 与 153/155 P2/P3 组件。二级 Kova JIT 在 Sightglass 11/11 全胜 Wasmtime，CoreMark 得分 52,503（峰值 RSS 仅 2.67 MiB）。"
+  ],
+  "firstColumn": [
+    "Workload",
+    "工作负载"
+  ]
+}

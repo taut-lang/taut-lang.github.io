@@ -1,0 +1,82 @@
+{
+  "project": "gantry",
+  "revision": "946697d61f566a11e44a020e5ed03a3dbc9aa1cd",
+  "path": "README.md",
+  "unit": "ms",
+  "title": [
+    "M10 6-compiler benchmark (runtime & cold build)",
+    "M10 六编译器基准（执行与冷构建）"
+  ],
+  "method": [
+    "macOS ARM64 · Gantry M10 (Kova -O3) vs. Go 1.27.4, LLGo, and LLGo2 -O3 in the frozen 6-compiler suite (also includes TinyGo 0.39 & Marmot v0.1). Median of 5 interleaved runs with exact checksum parity vs. Go 1.27.4.",
+    "macOS ARM64 · Gantry M10（Kova -O3）在冻结六编译器套件中对照 Go 1.27.4、LLGo 与 LLGo2 -O3（另含 TinyGo 0.39 与 Marmot v0.1）。交错运行五轮取中位数，输出与 Go 1.27.4 比特一致。"
+  ],
+  "columns": [
+    "Gantry -O3",
+    "Go 1.27.4",
+    "LLGo",
+    "LLGo2 -O3"
+  ],
+  "rows": [
+    [
+      "fib_rec",
+      64.75,
+      92.06,
+      70.14,
+      84.93
+    ],
+    [
+      "map_ops",
+      4.15,
+      4.54,
+      6.45,
+      4.51
+    ],
+    [
+      "goroutine_chan_ring",
+      2.36,
+      3.53,
+      5.77,
+      4.13
+    ],
+    [
+      "fanout_fanin",
+      4.86,
+      13.2,
+      67.68,
+      21.15
+    ],
+    [
+      "mutex_contention",
+      7.87,
+      16.89,
+      9.63,
+      27.59
+    ],
+    [
+      "http_loopback",
+      17.82,
+      23.03,
+      36.09,
+      21.38
+    ],
+    [
+      [
+        "inc_multipkg (cold build)",
+        "多包冷构建 (inc_multipkg)"
+      ],
+      51.8,
+      974.6,
+      1872.5,
+      746.4
+    ]
+  ],
+  "note": [
+    "Gantry M10 beats Stock Go 1.27.4 on 14/19 workloads (6/6 concurrency & HTTP sweep) and ranks #1 in cold build (51.8 ms), incremental build (50.3 ms), and binary size (36–69 KB). Passes 500/500 CI $GOROOT/test, 1,447/1,616 full $GOROOT/test, and 84/179 external stdlib suites. Large app-scale wasmvm_exec still favors Go.",
+    "Gantry M10 在 14/19 项工作负载胜过 Go 1.27.4（6/6 并发与 HTTP 全胜），在冷构建（51.8 ms）、增量构建（50.3 ms）与二进制体积（36–69 KB）均居第一；通过 500/500 CI 与 1,447/1,616 全量 $GOROOT/test 及 84/179 外部标准库套件。大型 wasmvm_exec 仍由 Go 领先。"
+  ],
+  "firstColumn": [
+    "Workload",
+    "工作负载"
+  ]
+}

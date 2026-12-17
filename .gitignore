@@ -1,0 +1,7 @@
+# Local build & preview artifacts (H12: never commit .wasm binaries or build outputs)
+preview/
+dist/
+build/
+*.wasm
+.DS_Store
+node_modules/

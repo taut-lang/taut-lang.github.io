@@ -1,0 +1,10 @@
+pub ghost fn audit_secret() Int {
+    42
+}
+
+pub fn charge(amount Int) Int {
+    ghost {
+        let _tag = audit_secret()
+    }
+    amount
+}

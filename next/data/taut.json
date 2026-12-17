@@ -1,0 +1,65 @@
+{
+  "project": "taut",
+  "revision": "acd04e9a85da974bfae11f33a1a90486b8f5ca7e",
+  "path": "benchmarks/TAUT_CORE_AND_STDLIB_BENCHMARK_REPORT.md",
+  "unit": "ms",
+  "title": [
+    "CPU time (LLVM ThinLTO & proof-driven opts)",
+    "CPU 耗时（LLVM ThinLTO 与证明驱动优化）"
+  ],
+  "method": [
+    "M4 Max · macOS arm64 · One warm-up followed by seven interleaved runs. Times in ms include user and kernel CPU time. Taut compiles with LLVM 22 ThinLTO and automatic bounds/overflow elimination.",
+    "M4 Max · macOS arm64。预热一次，四种语言交错运行七轮。下表统计用户态与内核态 CPU 时间，单位为毫秒。Taut 使用 LLVM 22 ThinLTO，并启用自动越界/溢出检查消除。"
+  ],
+  "columns": [
+    "Taut -O3",
+    "C -O3",
+    "Rust -O3",
+    "Go 1.27.3"
+  ],
+  "rows": [
+    [
+      "fib(40)",
+      239.69,
+      253.8,
+      243.25,
+      334.49
+    ],
+    [
+      "String map",
+      22.18,
+      23.15,
+      23.86,
+      22.2
+    ],
+    [
+      "JSON",
+      9.74,
+      8.95,
+      8.84,
+      21.69
+    ],
+    [
+      "SIMD dot",
+      55.1,
+      50.9,
+      53.44,
+      56.72
+    ],
+    [
+      "Packet codec",
+      51.72,
+      49.37,
+      52.47,
+      38.47
+    ]
+  ],
+  "note": [
+    "Across all 16 CPU and container benchmarks, Taut averages 1.06× faster than C -O3 with 33–69 KB binaries and 0 leaks. Phase C proof-driven LLVM passes add up to 1.33× speedup on contract-guarded kernels, verified by Post-O2 64-bit QF_BV translation validation.",
+    "在全部 16 项 CPU 与容器基准中，Taut 几何平均比 C -O3 快 1.06 倍，原生二进制 33–69 KB 且零泄漏。Phase C 证明驱动 LLVM 优化在带契约热函数上再提速 1.33 倍，并经 Post-O2 64 位 QF_BV 翻译验证把关。"
+  ],
+  "firstColumn": [
+    "Workload",
+    "工作负载"
+  ]
+}

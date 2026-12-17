@@ -1,0 +1,10 @@
+alias Sample = Int where 0 <= self && self <= 1023
+
+fn read_adc(raw Int) Sample {
+    raw & 0x3ff
+}
+
+pub fn main() Int {
+    print(read_adc(2047))
+    0
+}

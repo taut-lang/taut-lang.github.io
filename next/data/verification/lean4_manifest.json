@@ -1,0 +1,31 @@
+{
+  "format": "taut-lean4-bridge-v1",
+  "module_name": "batch",
+  "spec_file": "TautSpec.lean",
+  "obligations": [
+    {
+      "obligation_id": "batch::loop0_init",
+      "fn_name": "batch",
+      "kind": "loop_init",
+      "lean_theorem_name": "taut_obl_batch_loop0_init",
+      "lean_statement": "theorem taut_obl_batch_loop0_init (n : Int) (h_req_0 : ((0 ≤ n) ∧ (n ≤ 100))) : ((((0 ≤ 0) ∧ (0 ≤ n)) ∧ ((100 + 0) = 100)) ∧ ((n - 0) ≥ 0))",
+      "statement_sha256": "38644a33f7b7db1f5e4800ab94ee274459cd77209a4cd2262cab0933c313d965"
+    },
+    {
+      "obligation_id": "batch::loop0_pres",
+      "fn_name": "batch",
+      "kind": "loop_pres",
+      "lean_theorem_name": "taut_obl_batch_loop0_pres",
+      "lean_statement": "theorem taut_obl_batch_loop0_pres (n : Int) (left : Int) (i : Int) (h_req_0 : ((0 ≤ n) ∧ (n ≤ 100))) (h_inv_0 : ((0 ≤ i) ∧ (i ≤ n))) (h_inv_1 : ((left + i) = 100)) (h_cond : (i < n)) : (((((0 ≤ (i + 1)) ∧ ((i + 1) ≤ n)) ∧ (((left - 1) + (i + 1)) = 100)) ∧ ((n - (i + 1)) ≥ 0)) ∧ ((n - (i + 1)) < (n - i)))",
+      "statement_sha256": "54c57cf6c066261daec752587e93a0af848d580adb5beb100da0db849d80bcca"
+    },
+    {
+      "obligation_id": "batch::ensures_0",
+      "fn_name": "batch",
+      "kind": "loop_exit",
+      "lean_theorem_name": "taut_obl_batch_ensures_0",
+      "lean_statement": "theorem taut_obl_batch_ensures_0 (n : Int) (left : Int) (i : Int) (h_req_0 : ((0 ≤ n) ∧ (n ≤ 100))) (h_inv_0 : ((0 ≤ i) ∧ (i ≤ n))) (h_inv_1 : ((left + i) = 100)) (h_exit : ¬ (i < n)) : (let result := left; (result = (100 - n)))",
+      "statement_sha256": "993121089eaeb20e91c86caf978ed37081f2b6c9cd00592f0b95c7f6d875b3f2"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "project": "kit",
+  "revision": "21ed288979ed1df4308ee8a9799205d90d1748f2",
+  "path": "README.md",
+  "unit": "",
+  "title": [
+    "Pure-Taut foundation libraries (10 packages)",
+    "纯 Taut 共享基础库（10 个模块）"
+  ],
+  "method": [
+    "Each directory is an importable Pure-Taut module with 0 C/Python/Rust glue. Declare taut_kit once in taut.toml and import only what your compiler or tool needs.",
+    "每个目录都是可直接导入的纯 Taut 模块，零 C/Python/Rust 胶水。在 taut.toml 中声明一次 taut_kit 依赖，按需导入即可。"
+  ],
+  "columns": [
+    [
+      "Module",
+      "模块路径"
+    ],
+    [
+      "Entry point",
+      "入口类型或函数"
+    ]
+  ],
+  "rows": [
+    [
+      [
+        "CLI",
+        "命令行"
+      ],
+      "taut_kit.cli_kit",
+      "CliApp"
+    ],
+    [
+      [
+        "Diagnostics",
+        "诊断"
+      ],
+      "taut_kit.diag",
+      "SourceMap"
+    ],
+    [
+      [
+        "Editor",
+        "编辑器"
+      ],
+      "taut_kit.lsp_kit",
+      "DocumentStore"
+    ],
+    [
+      [
+        "Formatting",
+        "格式化"
+      ],
+      "taut_kit.fmt_lint",
+      "Doc · OopStyleLinter"
+    ],
+    [
+      [
+        "Testing",
+        "测试"
+      ],
+      "taut_kit.testkit",
+      "DocTestRunner"
+    ],
+    [
+      [
+        "Benchmarks",
+        "性能测试"
+      ],
+      "taut_kit.benchkit",
+      "BenchStats"
+    ],
+    [
+      [
+        "Verification",
+        "验证"
+      ],
+      "taut_kit.verifykit",
+      "VerificationReceipt"
+    ],
+    [
+      [
+        "Coroutines",
+        "协程"
+      ],
+      "taut_kit.coro_kit",
+      "CoroMirFn"
+    ],
+    [
+      [
+        "Pure KIR / KBC",
+        "纯 KIR / KBC"
+      ],
+      "taut_kit.kova_kbc",
+      "KbcBuilder · KirFuncBuilder"
+    ],
+    [
+      [
+        "JIT & FFI SDK",
+        "JIT 与 FFI SDK"
+      ],
+      "taut_kit.kova_sdk",
+      "LibKova · KjitCompiledBlob"
+    ]
+  ],
+  "note": [
+    "kova_kbc provides pure zero-OS/zero-FFI .kbc v1 binary SSA IR emission and read-only SSA views; kova_sdk re-exports it alongside cross-OS libkova FFI and W^X JIT publishing. Separately verified by 64 direct-exported + 41 metatheory Lean 4 theorems (105 total, 0 sorry) and 38/38 cryptographic source pins.",
+    "kova_kbc 提供零 OS/零 FFI 的纯 .kbc v1 二进制 SSA IR 构建与只读视图，kova_sdk 在其上提供跨平台 libkova FFI 与 W^X JIT 发布。独立分层验证含 64 条直出 + 41 条元理论 Lean 4 零 sorry 定理（共 105 条）及 38/38 源码词法钉。"
+  ],
+  "firstColumn": [
+    "Area",
+    "用途"
+  ]
+}

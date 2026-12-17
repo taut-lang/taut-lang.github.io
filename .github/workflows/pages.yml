@@ -1,11 +1,24 @@
-name: Deploy Ecosystem Portal
+name: Deploy Taut-Lang Ecosystem Website
 
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    - cron: '0 */12 * * *'
   workflow_dispatch:
+    inputs:
+      taut_ref:
+        description: 'Branch, tag, or commit SHA in taut-lang/taut'
+        required: false
+        default: 'main'
+      kova_ref:
+        description: 'Branch, tag, or commit SHA in taut-lang/kova'
+        required: false
+        default: 'main'
+  repository_dispatch:
+    types: [sync-taut-site, sync-kova-site]
 
 permissions:
   contents: read
@@ -17,60 +30,191 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
-      - name: Checkout ecosystem portal
+      - name: Checkout ecosystem website
         uses: actions/checkout@v4
 
-      - name: Setup Node.js (for JS syntax validation)
+      - name: Checkout taut-lang/taut (for fresh Wasm Playground, AI Demo & reference docs)
+        uses: actions/checkout@v4
+        with:
+          repository: taut-lang/taut
+          ref: ${{ inputs.taut_ref || 'main' }}
+          path: _taut
+
+      - name: Checkout taut-lang/kova (for Kova reference docs)
+        uses: actions/checkout@v4
+        with:
+          repository: taut-lang/kova
+          ref: ${{ inputs.kova_ref || 'main' }}
+          path: _kova
+
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: '22'
 
-      - name: Verify portal HTML, JS, legacy redirects, D-53 schema & zero binary bloat
-        run: python3 scripts/verify_site.py
-
-      - name: Stamp content-hash cache-busting query string on static assets
-        if: github.event_name != 'pull_request'
+      - name: Verify JS/MJS syntax & zero tracked .wasm binaries
         run: |
-          python3 - <<'PY'
-          import hashlib, pathlib, re
+          set -euo pipefail
+          for f in next/*.mjs next/src/*.mjs next/assets/*.js next/assets/*.mjs; do
+            node --check "$f"
+          done
+          if [ -n "$(git ls-files '*.wasm' '**/*.wasm')" ]; then
+            echo "ERROR: tracked .wasm file(s) found in Git!" >&2
+            git ls-files '*.wasm' '**/*.wasm' >&2
+            exit 1
+          fi
 
-          root = pathlib.Path("site")
-          h = hashlib.sha256()
-          for p in sorted(root.rglob("*")):
-              if p.is_file():
-                  h.update(str(p.relative_to(root)).encode())
-                  h.update(p.read_bytes())
-          v = h.hexdigest()[:10]
-          print(f"Portal asset content hash: {v}")
+      - name: Install Z3, LLVM/Clang, LLD & Binaryen (wasm-opt)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq z3 clang llvm lld binaryen
 
-          pat = re.compile(r'((?:href|src)=["\'](?:\./|/)[A-Za-z0-9_.-]+\.(?:js|css|svg))(["\'])')
-          for p in sorted(root.rglob("*.html")):
-              txt = p.read_text(encoding="utf-8")
-              new_txt, n = pat.subn(rf"\1?v={v}\2", txt)
-              if n:
-                  p.write_text(new_txt, encoding="utf-8")
-                  print(f"  cache-busted {p}: {n} URL(s)")
-          PY
+      - name: Install Kova release binary (SHA-256 verified)
+        run: |
+          set -euo pipefail
+          KOVA_VER=$(node -p "JSON.parse(require('fs').readFileSync('next/data/releases.json','utf8')).kova")
+          BASE="https://github.com/taut-lang/kova/releases/download/v${KOVA_VER}"
+          ARCHIVE="kova-v${KOVA_VER}-x86_64-unknown-linux-gnu.tar.gz"
+          DL="${RUNNER_TEMP}/kova-dl"
+          PREFIX="${RUNNER_TEMP}/kova"
+          mkdir -p "$DL" "$PREFIX"
+          curl -fsSL "${BASE}/SHA256SUMS.txt" -o "${DL}/SHA256SUMS.txt"
+          curl -fsSL "${BASE}/${ARCHIVE}" -o "${DL}/${ARCHIVE}"
+          EXPECTED=$(awk -v f="$ARCHIVE" '$2 == f || $2 == ("*" f) { print $1; exit }' "${DL}/SHA256SUMS.txt")
+          ACTUAL=$(sha256sum "${DL}/${ARCHIVE}" | awk '{print $1}')
+          test -n "$EXPECTED" && test "$ACTUAL" = "$EXPECTED"
+          tar -xzf "${DL}/${ARCHIVE}" -C "$PREFIX"
+          echo "${PREFIX}/bin" >> "$GITHUB_PATH"
+          "${PREFIX}/bin/kova" --version
 
-      - name: Re-verify stamped site links
-        if: github.event_name != 'pull_request'
-        run: python3 scripts/verify_site.py
+      - name: Fast-path install rolling nightly Taut binary (SHA-256 verified)
+        id: taut_bin
+        run: |
+          set -euo pipefail
+          BASE="https://github.com/taut-lang/taut/releases/download/nightly"
+          ARCHIVE="taut-nightly-x86_64-unknown-linux-gnu.tar.gz"
+          DL="${RUNNER_TEMP}/taut-dl"
+          PREFIX="${RUNNER_TEMP}/taut-prefix"
+          mkdir -p "$DL"
+          if curl -fsSL --max-time 20 "${BASE}/SHA256SUMS.txt" -o "${DL}/SHA256SUMS.txt" \
+             && curl -fsSL --max-time 120 "${BASE}/${ARCHIVE}" -o "${DL}/${ARCHIVE}"; then
+            EXPECTED=$(awk -v f="$ARCHIVE" '$2 == f || $2 == ("*" f) { print $1; exit }' "${DL}/SHA256SUMS.txt")
+            ACTUAL=$(sha256sum "${DL}/${ARCHIVE}" | awk '{print $1}')
+            if [ -n "$EXPECTED" ] && [ "$ACTUAL" = "$EXPECTED" ]; then
+              mkdir -p "${DL}/unpack"
+              tar -xzf "${DL}/${ARCHIVE}" -C "${DL}/unpack"
+              BIN=$(find "${DL}/unpack" -type f -path "*/bin/taut" | head -n 1 || true)
+              STD=$(find "${DL}/unpack" -type d -path "*/share/taut/std" | head -n 1 || true)
+              if [ -n "$BIN" ] && [ -n "$STD" ]; then
+                rm -rf "$PREFIX"
+                mkdir -p "${PREFIX}/bin" "${PREFIX}/share/taut"
+                cp "$BIN" "${PREFIX}/bin/taut"
+                chmod +x "${PREFIX}/bin/taut"
+                cp -R "$(dirname "$STD")"/* "${PREFIX}/share/taut/"
+                if "${PREFIX}/bin/taut" --version; then
+                  echo "${PREFIX}/bin" >> "$GITHUB_PATH"
+                  echo "taut_bin=${PREFIX}/bin/taut" >> "$GITHUB_OUTPUT"
+                  echo "hit=true" >> "$GITHUB_OUTPUT"
+                  exit 0
+                fi
+              fi
+            fi
+          fi
+          echo "hit=false" >> "$GITHUB_OUTPUT"
+
+      - name: Install Rust stable (source fallback if nightly unavailable)
+        if: steps.taut_bin.outputs.hit != 'true'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build (source fallback)
+        if: steps.taut_bin.outputs.hit != 'true'
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: _taut -> target
+          key: ghio-taut-fallback-ubuntu-latest
+
+      - name: Build release taut from source (fallback)
+        if: steps.taut_bin.outputs.hit != 'true'
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -qq libsqlite3-dev libssl-dev libcurl4-openssl-dev pkg-config
+          (cd _taut && cargo build --release --no-default-features --bin taut)
+          echo "${PWD}/_taut/target/release" >> "$GITHUB_PATH"
+
+      - name: Build fresh Pure-Taut Wasm32 Playground, AI Demo & reference docs
+        run: |
+          set -euo pipefail
+          TAUT_PATH="$(command -v taut)"
+          echo "Using Taut binary: ${TAUT_PATH} ($("${TAUT_PATH}" --version))"
+          (cd _taut && python3 scripts/sync_site.py)
+          (cd _taut && TAUT_BIN="${TAUT_PATH}" TAUT_STD_DIR="${PWD}/std" bash scripts/build_wasm_playground.sh)
+          (cd _taut && TAUT_BIN="${TAUT_PATH}" TAUT_STD_DIR="${PWD}/std" bash scripts/build_site_ai_demo.sh)
+          test -s _taut/site/playground/taut_playground.wasm
+          test -s _taut/site/ai-demo/taut_ai_engine.wasm
+          test -s _taut/site/ai-demo/taut_ai_kernels.wgsl
+
+      - name: Build & verify unified ecosystem website from next/
+        run: |
+          set -euo pipefail
+          OUT="${RUNNER_TEMP}/portal-out"
+          rm -rf "$OUT"
+          TAUT_WASM="${PWD}/_taut/site/playground/taut_playground.wasm" node next/build.mjs "$OUT"
+          node next/verify.mjs "$OUT"
+
+          # Verify standalone remote-Wasm fallback cleanly as well
+          FALLBACK="${RUNNER_TEMP}/portal-fallback"
+          rm -rf "$FALLBACK"
+          TAUT_WASM="" node next/build.mjs "$FALLBACK"
+          node next/verify.mjs "$FALLBACK"
+          rm -rf "$FALLBACK"
+
+      - name: Bundle /taut/ & /kova/ reference manuals and Browser AI Demo into unified artifact
+        run: |
+          set -euo pipefail
+          OUT="${RUNNER_TEMP}/portal-out"
+
+          # Copy Taut reference sections + shared assets without overwriting next/'s /taut/ landing, playground, or verification pages
+          for sub in guide syntax spec stdlib cookbook references charts ai-demo; do
+            if [ -d "_taut/site/${sub}" ]; then
+              cp -R "_taut/site/${sub}" "${OUT}/taut/${sub}"
+            fi
+          done
+          for asset in style.css site.js mark.png; do
+            if [ -f "_taut/site/${asset}" ]; then
+              cp "_taut/site/${asset}" "${OUT}/taut/${asset}"
+            fi
+          done
+
+          # Copy Kova reference sections + shared assets without overwriting next/'s /kova/ landing page
+          for sub in guide spec reference benchmarks why; do
+            if [ -d "_kova/site/${sub}" ]; then
+              cp -R "_kova/site/${sub}" "${OUT}/kova/${sub}"
+            fi
+          done
+          for asset in style.css site.js favicon.svg og-card.svg og-card.png release.json; do
+            if [ -f "_kova/site/${asset}" ]; then
+              cp "_kova/site/${asset}" "${OUT}/kova/${asset}"
+            fi
+          done
+
+          # Re-run verifier on the complete merged artifact
+          node next/verify.mjs "$OUT"
 
       - name: Configure Pages
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
 
-      - name: Upload portal site artifact
+      - name: Upload unified portal artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: ${{ runner.temp }}/portal-out
 
   deploy:
     needs: build
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' || github.event_name == 'repository_dispatch')
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

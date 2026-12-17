@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "format": "taut-receipt-v1",
+  "compiler_version": "0.6.1",
+  "target": "batch.taut",
+  "verdict": "PROVED_CLEAN",
+  "taint_reasons": [],
+  "spec_surface_sha256": "71ca0830863ad404dc59650953244222f23e773134773aaa636c9ac88e687597",
+  "assumptions_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "proof_summary": {
+    "l0_fast": 7,
+    "l1_smt": 0,
+    "lean4_certified": 0,
+    "total_proofs": 7,
+    "diagnostics_count": 0,
+    "disk_cache_hit": false,
+    "mir_verify_enabled": true
+  },
+  "obligation_classes": {
+    "safety": 1,
+    "functional_contract": 7,
+    "state_transition": 0,
+    "domain_theorem": 0,
+    "translation_validation": 0
+  },
+  "function_coverage": {
+    "safety_only": 0,
+    "precondition_only": 0,
+    "postcondition_proved": 1,
+    "domain_theorem_pinned": 0,
+    "unverified": 0,
+    "lean4_certified_contracts": 0
+  },
+  "module_breakdown": [
+    {
+      "module": "batch.taut",
+      "applicable": 1,
+      "proved_lean4": 0,
+      "proved_z3_l0": 7,
+      "unknown": 0,
+      "skipped": 0,
+      "refuted": 0,
+      "trust_boundaries": []
+    }
+  ],
+  "function_breakdown": [
+    {
+      "symbol": "batch",
+      "file": "batch.taut",
+      "is_pub": true,
+      "applicable": 1,
+      "proved_lean4": 0,
+      "proved_z3_l0": 7,
+      "unknown": 0,
+      "skipped": 0,
+      "refuted": 0,
+      "trust_boundaries": []
+    }
+  ],
+  "trust_boundaries": [],
+  "tcb_modules": [
+    "crates/taut-prove/src/proof_kernel.rs",
+    "crates/taut-prove/src/alethe.rs",
+    "crates/taut-prove/src/dep_kernel.rs",
+    "crates/taut-mir/src/lib.rs",
+    "crates/taut-mir/src/cfg_audit.rs",
+    "crates/taut-mir/src/eval.rs",
+    "crates/taut-mir/src/eval_builtins.rs",
+    "crates/taut-verify/src/receipt.rs",
+    "crates/taut-verify/src/resolve.rs",
+    "scripts/audit_proof_kernel_independent.py"
+  ],
+  "spec_surface": [
+    {
+      "symbol": "batch",
+      "kind": "fn",
+      "is_pub": true,
+      "file": "batch.taut",
+      "spec_sha256": "528e6536441959b21374b936bbf61a68d640a0ab55d61b2bd41b6ddd08c64c3a",
+      "spec_cone_sha256": "9c7e30d84b534dbcffd8e49a1e26228be3c3cb43bfc3909d10800e0fa6e0c8fe",
+      "spec_cone_deps": []
+    }
+  ],
+  "assumptions": [],
+  "receipt_sha256": "2e78b04c6df123b4bd9d15aeca5e6beda6ad0cac2e97e45fcca162f370404497"
+}

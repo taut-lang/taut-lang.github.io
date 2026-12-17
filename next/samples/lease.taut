@@ -1,0 +1,49 @@
+import std.verify
+
+pub enum Event {
+    Takeover
+    LateWrite
+}
+
+pub enum Rejection { Stale }
+
+pub record Lease {
+    epoch Int
+    token Int
+    stale Bool
+}
+
+pub pure fn start() Lease {
+    Lease { epoch = 1, token = 1, stale = false }
+}
+
+pub pure fn events(s Lease) List[Event] {
+    [Takeover, LateWrite]
+}
+
+pub pure fn no_stale_write(s Lease) Bool {
+    !s.stale
+}
+
+@verify.model_check(
+    name = "fence",
+    init = start,
+    events = events,
+    invariants = [no_stale_write],
+    max_states = 32
+)
+impl StateMachine for Lease {
+    type Event = Event
+    type Rejection = Rejection
+
+    pub pure fn step(self, ev Event) Result[Lease, Rejection] {
+        match ev {
+            Takeover => if self.epoch == 1 {
+                Ok(Lease { ..self, epoch = 2 })
+            } else { Err(Stale) }
+            LateWrite => if self.token == self.epoch {
+                Ok(Lease { ..self, stale = self.token != self.epoch })
+            } else { Err(Stale) }
+        }
+    }
+}
