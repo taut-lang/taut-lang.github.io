@@ -52,22 +52,26 @@ for (const event of ['click', 'focusin'])
 if (local) {
   const links = [...local.querySelectorAll(':scope > a')]
   const sections = links.map((link) => document.getElementById(link.hash.slice(1)))
-  toggle.onclick = () =>
-    toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'))
+  if (toggle) {
+    toggle.onclick = () =>
+      toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'))
+  }
   let current = -1,
     scheduled = false
   function track() {
     scheduled = false
-    const threshold = document.querySelector('header').offsetHeight + toggle.offsetHeight + 64
+    if (!links.length) return
+    const hdr = document.querySelector('header')
+    const threshold = (hdr ? hdr.offsetHeight : 68) + (toggle ? toggle.offsetHeight : 0) + 64
     let active = 0
     sections.forEach((section, i) => {
-      if (section.getBoundingClientRect().top <= threshold) active = i
+      if (section && section.getBoundingClientRect().top <= threshold) active = i
     })
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) {
       // Two adjacent sections can share the last possible scroll position.
       const target = links.findIndex((link) => link.hash === location.hash)
       active =
-        target >= 0 && sections[target].getBoundingClientRect().top >= threshold - 65
+        target >= 0 && sections[target] && sections[target].getBoundingClientRect().top >= threshold - 65
           ? target
           : links.length - 1
     }
@@ -75,7 +79,8 @@ if (local) {
     current = active
     for (const a of links) a.removeAttribute('aria-current')
     links[current].setAttribute('aria-current', 'location')
-    toggle.querySelector('span').innerHTML = links[current].innerHTML
+    const labelSpan = toggle?.querySelector('span')
+    if (labelSpan) labelSpan.innerHTML = links[current].innerHTML
   }
   function queue() {
     if (!scheduled) {
@@ -87,11 +92,15 @@ if (local) {
   for (const event of ['scroll', 'resize', 'pageshow', 'hashchange'])
     window.addEventListener(event, queue, { passive: true })
   for (const event of ['localechange', 'reportchange']) document.addEventListener(event, queue)
-  new ResizeObserver(queue).observe(document.querySelector('article'))
-  switcher(
-    'recipe',
-    Object.fromEntries([...document.querySelectorAll('.recipe')].map((item, index) => [index, item]))
-  )
+  const articleEl = document.querySelector('article')
+  if (articleEl && 'ResizeObserver' in window) new ResizeObserver(queue).observe(articleEl)
+  const recipes = [...document.querySelectorAll('.recipe')]
+  if (recipes.length) {
+    switcher(
+      'recipe',
+      Object.fromEntries(recipes.map((item, index) => [index, item]))
+    )
+  }
 }
 
 for (const button of document.querySelectorAll('.copy'))

@@ -1,6 +1,6 @@
 {
   "project": "pivot",
-  "revision": "ce02064cba0a0930b592da3ab998a853efda0005",
+  "revision": "b272b71a5e674e1111c87627d1390727bb8160b6",
   "path": "README.md",
   "unit": "ms",
   "title": [
@@ -53,8 +53,8 @@
     ]
   ],
   "note": [
-    "Zero-annotation 4×v128 FMA + BCE hits 238.4× (241.3× in M9) on matmul_256, and 4 free-threaded OS workers scale 3.92× without a GIL (35.0× vs. CPython). Hardened by the DEF-127 4-part formal QSBR lock (0 E0412 across 37 runtime files, 233 Lean 4 theorems with 0 sorry).",
-    "零注解 4×v128 FMA 与边界消除使 matmul_256 提速 238.4×（M9 241.3×），四线程无 GIL 加速 3.92×（对比 CPython 35.0×）。运行时以 DEF-127 四重形式化 QSBR 锁加固（37 个运行时文件 0 E0412，233 条 Lean 4 零 sorry 定理）。"
+    "Zero-annotation 4×v128 FMA + BCE hits 238.4× (241.3× in M9) on matmul_256, and 4 free-threaded OS workers scale 3.92× without a GIL (35.0× vs. CPython). Commit b272b71 eliminates JIT SSA split-brain via taut-kit@21ed2889 pure zero-OS kova_kbc read-only SSA views (SSOT). Hardened by the DEF-127 4-part formal QSBR lock (0 E0412 across 37 runtime files, 233+ Lean 4 theorems with 0 sorry).",
+    "零注解 4×v128 FMA 与边界消除使 matmul_256 提速 238.4×（M9 241.3×），四线程无 GIL 加速 3.92×（对比 CPython 35.0×）。提交 b272b71 通过 taut-kit@21ed2889 纯零 OS kova_kbc 只读 SSA 视图消除 JIT SSA 双源分裂（SSOT）；运行时以 DEF-127 四重形式化 QSBR 锁加固（37 个运行时文件 0 E0412，233+ 条 Lean 4 零 sorry 定理）。"
   ],
   "firstColumn": [
     "Workload",

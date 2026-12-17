@@ -160,47 +160,29 @@ jobs:
           set -euo pipefail
           OUT="${RUNNER_TEMP}/portal-out"
           rm -rf "$OUT"
-          TAUT_WASM="${PWD}/_taut/site/playground/taut_playground.wasm" node next/build.mjs "$OUT"
+          TAUT_SITE_DIR="${PWD}/_taut/site" \
+          KOVA_SITE_DIR="${PWD}/_kova/site" \
+          TAUT_WASM="${PWD}/_taut/site/playground/taut_playground.wasm" \
+            node next/build.mjs "$OUT"
           node next/verify.mjs "$OUT"
 
-          # Verify standalone remote-Wasm fallback cleanly as well
+          # Verify remote-Wasm fallback cleanly with unified docs
           FALLBACK="${RUNNER_TEMP}/portal-fallback"
           rm -rf "$FALLBACK"
-          TAUT_WASM="" node next/build.mjs "$FALLBACK"
+          TAUT_SITE_DIR="${PWD}/_taut/site" \
+          KOVA_SITE_DIR="${PWD}/_kova/site" \
+          TAUT_WASM="" \
+            node next/build.mjs "$FALLBACK"
           node next/verify.mjs "$FALLBACK"
           rm -rf "$FALLBACK"
 
-      - name: Bundle /taut/ & /kova/ reference manuals and Browser AI Demo into unified artifact
-        run: |
-          set -euo pipefail
-          OUT="${RUNNER_TEMP}/portal-out"
-
-          # Copy Taut reference sections + shared assets without overwriting next/'s /taut/ landing, playground, or verification pages
-          for sub in guide syntax spec stdlib cookbook references charts ai-demo; do
-            if [ -d "_taut/site/${sub}" ]; then
-              cp -R "_taut/site/${sub}" "${OUT}/taut/${sub}"
-            fi
-          done
-          for asset in style.css site.js mark.png; do
-            if [ -f "_taut/site/${asset}" ]; then
-              cp "_taut/site/${asset}" "${OUT}/taut/${asset}"
-            fi
-          done
-
-          # Copy Kova reference sections + shared assets without overwriting next/'s /kova/ landing page
-          for sub in guide spec reference benchmarks why; do
-            if [ -d "_kova/site/${sub}" ]; then
-              cp -R "_kova/site/${sub}" "${OUT}/kova/${sub}"
-            fi
-          done
-          for asset in style.css site.js favicon.svg og-card.svg og-card.png release.json; do
-            if [ -f "_kova/site/${asset}" ]; then
-              cp "_kova/site/${asset}" "${OUT}/kova/${asset}"
-            fi
-          done
-
-          # Re-run verifier on the complete merged artifact
-          node next/verify.mjs "$OUT"
+          # Verify standalone build without sibling Taut/Kova checkouts
+          STANDALONE="${RUNNER_TEMP}/portal-standalone"
+          rm -rf "$STANDALONE"
+          TAUT_SITE_DIR="" KOVA_SITE_DIR="" TAUT_WASM="" \
+            node next/build.mjs "$STANDALONE"
+          node next/verify.mjs "$STANDALONE"
+          rm -rf "$STANDALONE"
 
       - name: Configure Pages
         if: github.event_name != 'pull_request'

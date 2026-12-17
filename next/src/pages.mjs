@@ -17,39 +17,40 @@ import { logo, icon, mark } from './icons.mjs'
 import { projects, installers, percent } from './projects.mjs'
 import { stack } from './stack.mjs'
 import { escapeText, highlight } from '../assets/highlight.mjs'
+export { icon, escapeText, highlight }
 
 const keys = Object.keys(projects)
-const t = (en, zh) => `<span lang="en">${en}</span><span lang="zh-Hans">${zh}</span>`
-const label = (en, zh) => `aria-label="${en}" data-label-zh="${zh}"`
-const org = 'https://github.com/taut-lang'
-const github = (key) => (key ? `${org}/${projects[key].repo || key}` : org)
+export const t = (en, zh) => `<span lang="en">${en}</span><span lang="zh-Hans">${zh}</span>`
+export const label = (en, zh) => `aria-label="${en}" data-label-zh="${zh}"`
+export const org = 'https://github.com/taut-lang'
+export const github = (key) => (key ? `${org}/${projects[key].repo || key}` : org)
 const docs = 'https://taut-lang.github.io'
 const guide = '/taut/verification/'
 const lab = '/taut/playground/'
 const brand = `<a class="brand" href="/">${logo('taut')}Taut-Lang</a>`
 const tryButton = `<a class="btn primary" href="${lab}">${icon('play')}${t('Try in browser', '在线运行')}</a>`
-const installButton = (key, primary = false) =>
+export const installButton = (key, primary = false) =>
   `<a class="btn ${primary ? 'primary' : ''}" href="/${key}/#install">${icon('terminal')}<span>${t('Install', '安装')} ${projects[key].name}</span></a>`
 const isCurrent = (b) => (b ? 'aria-current="page"' : '')
-const external = (href, text) =>
+export const external = (href, text) =>
   `<a href="${href}" target="_blank" rel="noopener">${text}${icon('external')}</a>`
 const resolveDoc = (id, path) => {
-  if (path.startsWith('@')) return docs + '/' + path.slice(1) + '/'
+  if (path.startsWith('@')) return '/' + path.slice(1).replace(/\/?$/, '/')
   if (path.startsWith('/')) return path
   return github(id) + (path.endsWith('/') ? '/tree/main/' : '/blob/main/') + path
 }
 
-function header(key) {
+function header(key, currentPath = '') {
   const current = key === 'lab' || key === 'verification' ? 'taut' : projects[key] ? key : null
   const shortcuts = current
-    ? manualLinks(current, key === 'verification')
+    ? manualLinks(current, currentPath || (key === 'verification' ? guide : ''))
     : keys.map((id) => `<a href="/${id}/#docs">${projects[id].name}${icon('arrow')}</a>`).join('')
   const menuTitle = current ? projects[current].name : t('Projects', '项目')
   return `<a class="skip" href="#main">${t('Skip to content', '跳到正文')}</a>
     <header><div class="wrap bar">
     ${brand}<span class="divider">/</span>
     <nav id="nav" ${label('Across projects', '全站导航')}>
-      <details class="projects"><summary ${label((current ? menuTitle + ' · ' : '') + 'Switch project', (current ? menuTitle + ' · ' : '') + '切换项目')}>${menuTitle}${icon('down')}</summary>
+      <details class="projects"><summary ${label((current ? projects[current].name + ' · ' : '') + 'Switch project', (current ? projects[current].name + ' · ' : '') + '切换项目')}>${menuTitle}${icon('down')}</summary>
         <div class="popover">
           <div class="all"><a href="/">${t('Ecosystem', '生态首页')}</a><a href="/#map">${icon('map')}${t('Project map', '项目关系图')}</a></div>
           <div class="links">${keys.map((id) => `<a href="/${id}/" ${isCurrent(current === id)}>${logo(id)}<span>${projects[id].name}<small>${t(...projects[id].role)}</small></span></a>`).join('')}</div>
@@ -60,8 +61,8 @@ function header(key) {
           <strong>${current ? projects[current].name : t('Project guides', '项目文档')}</strong>
           ${shortcuts}
         </div></details>
-        <a href="${guide}" ${isCurrent(key === 'verification')}>${icon('book')}${t('Verification', '形式化验证')}</a>
-        <a href="${lab}" ${isCurrent(key === 'lab')}>${icon('terminal')}${t('Playground', '在线运行')}</a>
+        <a href="${guide}" ${isCurrent(key === 'verification' || currentPath === guide)}>${icon('book')}${t('Verification', '形式化验证')}</a>
+        <a href="${lab}" ${isCurrent(key === 'lab' || currentPath === lab)}>${icon('terminal')}${t('Playground', '在线运行')}</a>
         <a href="${github(current)}" class="git" target="_blank" rel="noopener">${icon('github')}GitHub</a>
       </div>
     </nav>
@@ -149,12 +150,12 @@ function home() {
 }
 
 const copyButton = `<button class="copy" ${label('Copy code', '复制代码')}>${icon('copy')}${icon('check')}</button>`
-function snippet(file, code, download = false) {
+export function snippet(file, code, download = false) {
   return `<div class="sample"><div class="file"><span>${file}</span>
     ${download ? `<a href="/samples/${file}" download ${label('Download', '下载')}>${icon('download')}</a>` : ''}${copyButton}</div>
     <pre tabindex="0"><code>${highlight(code)}</code></pre></div>`
 }
-const command = (text) =>
+export const command = (text) =>
   `<div class="command"><pre tabindex="0"><code>${escapeText(text)}</code></pre>${copyButton}</div>`
 
 function installation(key, p) {
@@ -222,31 +223,32 @@ const sections = (id, chapter) => [
   ['resources', 'Community', '参与项目'],
 ]
 
-function manualLinks(id, readingGuide = false) {
+function manualLinks(id, currentPath = '') {
   return chapters[id].docs
     .map(([en, zh, path, short]) => {
       const title = short ? `<span class="full">${en}</span><span class="short">${short}</span>` : en
-      if (path.startsWith('/'))
-        return `<a href="${path}" ${isCurrent(readingGuide && path === guide)}>${t(title, zh)}${icon('arrow')}</a>`
-      return external(resolveDoc(id, path), t(title, zh))
+      const href = resolveDoc(id, path)
+      if (href.startsWith('/'))
+        return `<a href="${href}" ${isCurrent(currentPath && href === currentPath)}>${t(title, zh)}${icon('arrow')}</a>`
+      return external(href, t(title, zh))
     })
     .join('')
 }
 
-function manuals(id, name, readingGuide = false) {
+export function manuals(id, name, currentPath = '') {
   const title = [name + ' docs', name + ' 文档']
   return `<nav id="docs" ${label(...title)}><div class="wrap">
     <strong>${icon('book')}${t(...title)}</strong>
-    <div class="manuals">${manualLinks(id, readingGuide)}</div>
+    <div class="manuals">${manualLinks(id, currentPath)}</div>
   </div></nav>`
 }
 
-function contents(id, list) {
+export function contents(id, list) {
   return `<aside class="contents">
     <button id="toc-toggle" aria-expanded="false" aria-controls="local">${icon('menu')}<span></span>${icon('down')}</button>
     <nav id="local" ${label('On this page', '页内导航')}>
       <div class="toc-label">${t('On this page', '本页目录')}</div>
-      ${list.map(([hash, en, zh], index) => `<a href="#${hash}" ${index ? '' : 'aria-current="location"'}><span class="num">0${index + 1}</span>${t(en, zh)}</a>`).join('')}
+      ${list.map(([hash, en, zh], index) => `<a href="#${hash}" ${index ? '' : 'aria-current="location"'}><span class="num">${String(index + 1).padStart(2, '0')}</span>${t(en, zh)}</a>`).join('')}
       <div class="repo-links">${external(github(id), t('Source', '源代码'))}${external(github(id) + '/issues', t('Issues', '问题讨论'))}
        ${id === 'taut' ? `<a href="${lab}">${t('Playground', '在线运行')}${icon('arrow')}</a>` : ''}
       </div>
@@ -305,16 +307,12 @@ function checks(id, chapter) {
 
 function cases(id, chapter) {
   return `<div class="cases">${chapter.cases
-    .map(
-      ([
-        en,
-        zh,
-        a,
-        b,
-        path,
-      ]) => `<a href="${resolveDoc(id, path)}" ${path.startsWith('/') ? '' : 'target="_blank" rel="noopener"'}>
-    <strong>${t(en, zh)}${icon(path.startsWith('/') ? 'arrow' : 'external')}</strong><p>${t(a, b)}</p></a>`
-    )
+    .map(([en, zh, a, b, path]) => {
+      const href = resolveDoc(id, path)
+      const internal = href.startsWith('/')
+      return `<a href="${href}" ${internal ? '' : 'target="_blank" rel="noopener"'}>
+    <strong>${t(en, zh)}${icon(internal ? 'arrow' : 'external')}</strong><p>${t(a, b)}</p></a>`
+    })
     .join('')}</div>`
 }
 
@@ -577,7 +575,7 @@ function verification() {
     lab: labSection,
     boundaries: boundariesSection,
   }
-  return `${manuals('taut', 'Taut', true)}
+  return `${manuals('taut', 'Taut', guide)}
     <div class="wrap reader">${contents('taut', guideSections)}<article class="verification">
       ${guideSections.map(([id]) => `<section class="chapter" id="${id}">${render[id]()}</section>`).join('')}
     </article></div><script src="/verification.mjs" type="module"></script>`
@@ -640,7 +638,7 @@ function playground() {
       </div>
       <div class="help"><button id="swap">${t('Try 101', '试试 101')}${icon('arrow')}</button><span>Ctrl / ⌘ + Enter</span></div>
     </div>
-    <div class="exit">${installButton('taut')}<a href="${guide}">${t('Formal verification guide', '形式化验证指南')}${icon('arrow')}</a>${external(docs + '/taut/guide/', t('Language guide', '语言指南'))}</div>
+    <div class="exit">${installButton('taut')}<a href="${guide}">${t('Formal verification guide', '形式化验证指南')}${icon('arrow')}</a><a href="/taut/guide/">${t('Language guide', '语言指南')}${icon('arrow')}</a></div>
     <script type="module" src="/lab.mjs"></script>
   </div>`
 }
@@ -694,6 +692,33 @@ export function redirectPage(slug, titleEn, titleZh, target) {
 
 export const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 42" fill="#c33f18">${mark}</svg>`
 
+export function renderDocument({
+  projectKey,
+  currentPath = '',
+  title,
+  desc,
+  body,
+  extraHead = '',
+}) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="text-scale" content="scale">${extraHead}
+  <title>${escapeText(title[0])}</title>
+  <meta name="title-zh" content="${escapeText(title[1])}">
+  <meta name="description" content="${escapeText(desc[0])}">
+  <meta name="description-zh" content="${escapeText(desc[1])}">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/preferences.js"></script>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/site.js" defer></script>
+</head>
+<body>${header(projectKey, currentPath)}<main id="main">${body}</main>${footer}</body>
+</html>`
+}
+
 export function page(key, hasWasmExample = false, report) {
   const p = projects[key]
   const title =
@@ -734,18 +759,12 @@ export function page(key, hasWasmExample = false, report) {
         : key === '404'
           ? notFound()
           : playground()
-  return `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="text-scale" content="scale">${legacy404Redirect}
-  <title data-label-zh="${title[1]}">${title[0]}</title>
-  <meta name="description" content="${desc[0]}" data-label-zh="${desc[1]}">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <script src="/preferences.js"></script>
-  <link rel="stylesheet" href="/style.css">
-  <script src="/site.js" defer></script>
-</head>
-<body>${header(key)}<main id="main">${mainContent}</main>${footer}</body>
-</html>`
+  return renderDocument({
+    projectKey: key,
+    currentPath: key === 'verification' ? guide : key === 'lab' ? lab : p ? `/${key}/` : '',
+    title,
+    desc,
+    body: mainContent,
+    extraHead: legacy404Redirect,
+  })
 }
