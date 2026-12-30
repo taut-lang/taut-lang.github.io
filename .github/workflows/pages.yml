@@ -72,6 +72,7 @@ jobs:
           sudo apt-get install -y -qq z3 clang llvm lld binaryen
 
       - name: Install Kova release binary (SHA-256 verified)
+        id: kova_bin
         run: |
           set -euo pipefail
           KOVA_VER=$(node -p "JSON.parse(require('fs').readFileSync('next/data/releases.json','utf8')).kova")
@@ -86,53 +87,32 @@ jobs:
           ACTUAL=$(sha256sum "${DL}/${ARCHIVE}" | awk '{print $1}')
           test -n "$EXPECTED" && test "$ACTUAL" = "$EXPECTED"
           tar -xzf "${DL}/${ARCHIVE}" -C "$PREFIX"
-          echo "${PREFIX}/bin" >> "$GITHUB_PATH"
+          echo "bin_dir=${PREFIX}/bin" >> "$GITHUB_OUTPUT"
           "${PREFIX}/bin/kova" --version
 
-      - name: Install Taut release binary (SHA-256 verified, with Stage-0 fallback)
+      - name: Setup Frozen Taut Stage-0 Seed (SHA-256 verified, parity with taut/pages.yml)
         id: taut_bin
         run: |
           set -euo pipefail
-          TAUT_VER=$(node -p "JSON.parse(require('fs').readFileSync('next/data/releases.json','utf8')).taut")
-          BASE="https://github.com/taut-lang/taut/releases/download/v${TAUT_VER}"
-          ARCHIVE="taut-v${TAUT_VER}-x86_64-unknown-linux-gnu.tar.gz"
-          DL="${RUNNER_TEMP}/taut-dl"
           PREFIX="${RUNNER_TEMP}/taut-prefix"
-          mkdir -p "$DL"
-          if curl -fsSL --max-time 30 "${BASE}/SHA256SUMS.txt" -o "${DL}/SHA256SUMS.txt" \
-             && curl -fsSL --max-time 180 "${BASE}/${ARCHIVE}" -o "${DL}/${ARCHIVE}"; then
-            EXPECTED=$(awk -v f="$ARCHIVE" '$2 == f || $2 == ("*" f) { print $1; exit }' "${DL}/SHA256SUMS.txt")
-            ACTUAL=$(sha256sum "${DL}/${ARCHIVE}" | awk '{print $1}')
-            if [ -n "$EXPECTED" ] && [ "$ACTUAL" = "$EXPECTED" ]; then
-              mkdir -p "${DL}/unpack"
-              tar -xzf "${DL}/${ARCHIVE}" -C "${DL}/unpack"
-              BIN=$(find "${DL}/unpack" -type f -path "*/bin/taut" | head -n 1 || true)
-              STD=$(find "${DL}/unpack" -type d -path "*/share/taut/std" | head -n 1 || true)
-              if [ -n "$BIN" ] && [ -n "$STD" ]; then
-                rm -rf "$PREFIX"
-                mkdir -p "${PREFIX}/bin" "${PREFIX}/share/taut"
-                cp "$BIN" "${PREFIX}/bin/taut"
-                chmod +x "${PREFIX}/bin/taut"
-                cp -R "$(dirname "$STD")"/* "${PREFIX}/share/taut/"
-                if "${PREFIX}/bin/taut" --version; then
-                  echo "${PREFIX}/bin" >> "$GITHUB_PATH"
-                  echo "taut_bin=${PREFIX}/bin/taut" >> "$GITHUB_OUTPUT"
-                  echo "hit=true" >> "$GITHUB_OUTPUT"
-                  exit 0
-                fi
-              fi
-            fi
-          fi
-          echo "Release v${TAUT_VER} unavailable; fetching SHA-256-pinned Stage-0 seed..."
+          mkdir -p "${PREFIX}/bin"
           python3 _taut/scripts/fetch_stage0.py --dest "${PREFIX}/bin"
+          "${PREFIX}/bin/taut" --version
           echo "${PREFIX}/bin" >> "$GITHUB_PATH"
           echo "taut_bin=${PREFIX}/bin/taut" >> "$GITHUB_OUTPUT"
-          echo "hit=true" >> "$GITHUB_OUTPUT"
+
+      - name: Cache TAUT_CACHE_DIR (Wasm32 Playground & AI Demo verification cache)
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/taut-cache
+          key: taut-portal-wasm-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('_taut/packages/taut-compiler/**/*.taut', '_taut/packages/taut-kernel/**/*.taut', '_taut/examples/browser_ai/**/*.taut', '_taut/std/**/*.taut') }}
+          restore-keys: |
+            taut-portal-wasm-v1-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Build fresh Pure-Taut Wasm32 Playground, AI Demo & reference docs
         run: |
           set -euo pipefail
-          TAUT_PATH="$(command -v taut)"
+          TAUT_PATH="${{ steps.taut_bin.outputs.taut_bin }}"
           echo "Using Taut binary: ${TAUT_PATH} ($("${TAUT_PATH}" --version))"
           mkdir -p "${RUNNER_TEMP}/taut-cache"
           export TAUT_CACHE_DIR="${RUNNER_TEMP}/taut-cache"
@@ -146,6 +126,7 @@ jobs:
       - name: Build & verify unified ecosystem website from next/
         run: |
           set -euo pipefail
+          export PATH="${{ steps.kova_bin.outputs.bin_dir }}:${PATH}"
           OUT="${RUNNER_TEMP}/portal-out"
           rm -rf "$OUT"
           TAUT_SITE_DIR="${PWD}/_taut/site" \
