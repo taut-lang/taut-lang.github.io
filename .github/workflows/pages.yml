@@ -89,17 +89,18 @@ jobs:
           echo "${PREFIX}/bin" >> "$GITHUB_PATH"
           "${PREFIX}/bin/kova" --version
 
-      - name: Fast-path install rolling nightly Taut binary (SHA-256 verified)
+      - name: Install Taut release binary (SHA-256 verified, with Stage-0 fallback)
         id: taut_bin
         run: |
           set -euo pipefail
-          BASE="https://github.com/taut-lang/taut/releases/download/nightly"
-          ARCHIVE="taut-nightly-x86_64-unknown-linux-gnu.tar.gz"
+          TAUT_VER=$(node -p "JSON.parse(require('fs').readFileSync('next/data/releases.json','utf8')).taut")
+          BASE="https://github.com/taut-lang/taut/releases/download/v${TAUT_VER}"
+          ARCHIVE="taut-v${TAUT_VER}-x86_64-unknown-linux-gnu.tar.gz"
           DL="${RUNNER_TEMP}/taut-dl"
           PREFIX="${RUNNER_TEMP}/taut-prefix"
           mkdir -p "$DL"
-          if curl -fsSL --max-time 20 "${BASE}/SHA256SUMS.txt" -o "${DL}/SHA256SUMS.txt" \
-             && curl -fsSL --max-time 120 "${BASE}/${ARCHIVE}" -o "${DL}/${ARCHIVE}"; then
+          if curl -fsSL --max-time 30 "${BASE}/SHA256SUMS.txt" -o "${DL}/SHA256SUMS.txt" \
+             && curl -fsSL --max-time 180 "${BASE}/${ARCHIVE}" -o "${DL}/${ARCHIVE}"; then
             EXPECTED=$(awk -v f="$ARCHIVE" '$2 == f || $2 == ("*" f) { print $1; exit }' "${DL}/SHA256SUMS.txt")
             ACTUAL=$(sha256sum "${DL}/${ARCHIVE}" | awk '{print $1}')
             if [ -n "$EXPECTED" ] && [ "$ACTUAL" = "$EXPECTED" ]; then
@@ -122,33 +123,20 @@ jobs:
               fi
             fi
           fi
-          echo "hit=false" >> "$GITHUB_OUTPUT"
-
-      - name: Install Rust stable (source fallback if nightly unavailable)
-        if: steps.taut_bin.outputs.hit != 'true'
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache Rust build (source fallback)
-        if: steps.taut_bin.outputs.hit != 'true'
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: _taut -> target
-          key: ghio-taut-fallback-ubuntu-latest
-
-      - name: Build release taut from source (fallback)
-        if: steps.taut_bin.outputs.hit != 'true'
-        run: |
-          set -euo pipefail
-          sudo apt-get install -y -qq libsqlite3-dev libssl-dev libcurl4-openssl-dev pkg-config
-          (cd _taut && cargo build --release --no-default-features --bin taut)
-          echo "${PWD}/_taut/target/release" >> "$GITHUB_PATH"
+          echo "Release v${TAUT_VER} unavailable; fetching SHA-256-pinned Stage-0 seed..."
+          python3 _taut/scripts/fetch_stage0.py --dest "${PREFIX}/bin"
+          echo "${PREFIX}/bin" >> "$GITHUB_PATH"
+          echo "taut_bin=${PREFIX}/bin/taut" >> "$GITHUB_OUTPUT"
+          echo "hit=true" >> "$GITHUB_OUTPUT"
 
       - name: Build fresh Pure-Taut Wasm32 Playground, AI Demo & reference docs
         run: |
           set -euo pipefail
           TAUT_PATH="$(command -v taut)"
           echo "Using Taut binary: ${TAUT_PATH} ($("${TAUT_PATH}" --version))"
-          (cd _taut && python3 scripts/sync_site.py)
+          mkdir -p "${RUNNER_TEMP}/taut-cache"
+          export TAUT_CACHE_DIR="${RUNNER_TEMP}/taut-cache"
+          (cd _taut && "${TAUT_PATH}" build --backend llvm --opt O2 tools/sync_site/main.taut -o "${RUNNER_TEMP}/sync_site" && "${RUNNER_TEMP}/sync_site")
           (cd _taut && TAUT_BIN="${TAUT_PATH}" TAUT_STD_DIR="${PWD}/std" bash scripts/build_wasm_playground.sh)
           (cd _taut && TAUT_BIN="${TAUT_PATH}" TAUT_STD_DIR="${PWD}/std" bash scripts/build_site_ai_demo.sh)
           test -s _taut/site/playground/taut_playground.wasm

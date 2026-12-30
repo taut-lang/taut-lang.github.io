@@ -656,7 +656,7 @@ export const legacyRedirects = [
   ['playground', 'Taut Browser Playground', 'Taut 在线演练场', '/taut/playground/'],
   ['ai-demo', 'Taut Browser AI Demo', 'Taut 浏览器 AI 演示', '/taut/ai-demo/'],
   ['guide', 'Taut Getting Started Guide', 'Taut 入门指南', '/taut/guide/'],
-  ['docs', 'Taut Documentation', 'Taut 文档', '/taut/guide/'],
+  ['docs', 'Taut Documentation', 'Taut 文档中心', '/taut/docs/'],
   ['cookbook', 'Taut Cookbook', 'Taut 实用示例', '/taut/cookbook/'],
   ['spec', 'Taut Language Specification', 'Taut 语言规范', '/taut/spec/'],
   ['stdlib', 'Taut Standard Library', 'Taut 标准库', '/taut/stdlib/'],
@@ -748,7 +748,7 @@ export function page(key, hasWasmExample = false, report) {
             : ['Verify, inspect MIR, and format Taut in your browser.', '在浏览器里验证、查看 MIR 并格式化 Taut。'])
   const legacy404Redirect =
     key === '404'
-      ? `\n  <script>(function(){var m=/^\\/(playground|ai-demo|guide|cookbook|spec|stdlib|syntax|references|charts)(\\/.*)?$/.exec(location.pathname);if(m){location.replace('/taut/'+m[1]+(m[2]||'/')+location.search+location.hash);return}if(/^\\/docs(\\/.*)?$/.test(location.pathname)){location.replace('/taut/guide/'+location.search+location.hash)}})()</script>`
+      ? `\n  <script>(function(){var m=/^\\/(playground|ai-demo|guide|cookbook|spec|stdlib|syntax|references|charts|docs|taut-lean)(\\/.*)?$/.exec(location.pathname);if(m){location.replace('/taut/'+m[1]+(m[2]||'/')+location.search+location.hash);return}})()</script>`
       : ''
   const mainContent = p
     ? project(key, hasWasmExample, report)

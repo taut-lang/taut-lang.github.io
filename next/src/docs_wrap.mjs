@@ -235,6 +235,101 @@ const LEGACY_PRESET_MAP = {
 }
 
 export const TAUT_SUBPAGES = {
+  docs: {
+    title: ['Documentation Hub — Taut', '文档中心 · Taut'],
+    desc: [
+      'Readable native HTML engineering guides for Taut: formal verification, MVS & Perceus memory model, language tour & style rules, 10-repo ecosystem, compiler & Kova backend, and AI agent workflows.',
+      'Taut 可读工程文档中心：形式化验证、MVS 与 Perceus 零 GC 内存模型、语言迁移与风格规范、10 仓库纯 Taut 生态、编译器与 Kova 后端，以及 AI Agent 工程工作流。',
+    ],
+    layout: 'full',
+    githubPath: 'site/docs/index.html',
+    zhBanner:
+      '<strong>中文导读 · 7 篇核心工程指南（零 GitHub 源码文件跳转）</strong><p>点击下方任意专题卡片，即可直接在线阅读完整工程文档：包含 4 卡片交互式形式化验证演示、Perceus 零 GC 内存模型、Go/Rust/Python 迁移与风格规则、10 仓库生态总览、纯 Taut 自举编译器与 Kova 后端架构，以及 FTDD 与 AI Agent 规范。</p>',
+  },
+  'docs/formal-verification': {
+    title: ['Formal Verification Guide — Taut Docs', '形式化验证指南 · Taut 文档'],
+    desc: [
+      'Interactive 4-card proof showcase (binary search, zero-heap kernels, @verify.law broken-impl catchers, Minkowski/Softmax/BFT/ModelCheck), progressive 3-layer stack, Lean 4 receipts, and threat model.',
+      '交互式 4 卡片形式化验证展示（二分查找严密性、零堆核函数、@verify.law 抓坏实现、闵可夫斯基度规/Softmax/BFT/编译期模型检验）、三层渐进式证明栈、Lean 4 收据与威胁模型。',
+    ],
+    layout: 'reader',
+    srcFile: 'docs/formal-verification.html',
+    githubPath: 'site/docs/formal-verification.html',
+    extraHead: '\n  <script src="/taut/showcase.js" defer></script>',
+    zhBanner:
+      '<strong>中文导读 · 交互式 4 卡片形式化验证指南</strong><p>下方卡片支持实时切换「已证实现」与「注入缺陷」，直接查看编译期精确诊断（<code>E0410</code>、<code>E0431</code>、<code>E0703</code>、<code>@verify.law</code> 拒坏实现、<code>exact { ... }</code> 实数精化桥与 4 步模型检查反例轨迹）。</p>',
+  },
+  'docs/memory-and-runtime': {
+    title: ['Memory Model & Zero-GC Runtime — Taut Docs', '内存模型与零 GC 运行时 · Taut 文档'],
+    desc: [
+      'Mutable Value Semantics (MVS), Perceus reference counting, CoW guards, @mem.no_heap/@mem.no_rc, borrowed @mem.view, @linear typestates, and the Pure-Taut OS PAL.',
+      '可变值语义（MVS）、Perceus 引用计数、CoW 守卫、@mem.no_heap/@mem.no_rc、零开销借用视图、@linear 线性类型状态与纯 Taut 操作系统 PAL。',
+    ],
+    layout: 'reader',
+    srcFile: 'docs/memory-and-runtime.html',
+    githubPath: 'site/docs/memory-and-runtime.html',
+    zhBanner:
+      '<strong>中文导读 · 零 GC 内存与运行时架构</strong><p>详解 Taut 如何通过可变值语义（MVS）与 Perceus 独占原地复用实现零 GC 停顿与 C 级性能，涵盖无堆内核、线性资源防双释与 C10K 协程调度。</p>',
+  },
+  'docs/language-and-style': {
+    title: ['Language Tour, Migration & Style — Taut Docs', '语言导览、迁移与风格规范 · Taut 文档'],
+    desc: [
+      'Go/Rust/Python/OCaml migration guide, nominal types, @ffi.repr enums, canonical OOP vs procedural API rules, S001–S063 style checks, and PR review gate.',
+      '从 Go/Rust/Python/OCaml 迁移指南、零成本名义类型、@ffi.repr 枚举、标准库 OOP 与过程式分层、S001–S063 风格门禁与 PR 审查清单。',
+    ],
+    layout: 'reader',
+    srcFile: 'docs/language-and-style.html',
+    githubPath: 'site/docs/language-and-style.html',
+    zhBanner:
+      '<strong>中文导读 · 语言习惯与工程风格规范</strong><p>系统梳理 Taut 的设计决策（D-01 至 D-88）、名义 <code>type</code> 与透明 <code>alias</code> 的边界、OOP 与纯函数分层原则，以及自动化 <code>lint_style</code> 门禁。</p>',
+  },
+  'docs/compiler-and-kova': {
+    title: ['Pure-Taut Compiler & Kova Backend — Taut Docs', '纯 Taut 编译器与 Kova 后端 · Taut 文档'],
+    desc: [
+      'Zero-Rust Pure-Taut self-hosting compiler pipeline, High-MIR, KBC v2, Kova native backend & 32 targets, and 3-stage Thompson DDC fixed-point verification.',
+      '零 Rust 纯 Taut 自举编译器流水线、High-MIR、KBC v2、Kova 原生后端与 32 目标支持，以及三阶段 Thompson DDC 不动点验证。',
+    ],
+    layout: 'reader',
+    srcFile: 'docs/compiler-and-kova.html',
+    githubPath: 'site/docs/compiler-and-kova.html',
+    zhBanner:
+      '<strong>中文导读 · 自举编译器与 Kova 后端</strong><p>深入解析全纯 Taut 编译器分层（syntax / comptime / verify / mir / driver）、Kova 无 LLVM 原生后端、跨目标指令编码与 64 位 QF_BV 翻译验证。</p>',
+  },
+  'docs/ecosystem': {
+    title: ['10-Repo Pure-Taut Ecosystem — Taut Docs', '10 仓库纯 Taut 生态全景 · Taut 文档'],
+    desc: [
+      'Architecture map, verified coverage scoreboards, and live arena benchmarks across all 10 Pure-Taut repos: taut, kova, gantry, carve, pivot, wasmvm, keel, p9ir, taut-lean, and taut-kit.',
+      '全部 10 个纯 Taut 仓库（taut、kova、gantry、carve、pivot、wasmvm、keel、p9ir、taut-lean、taut-kit）的架构版图、形式化覆盖率与实测基准总览。',
+    ],
+    layout: 'reader',
+    srcFile: 'docs/ecosystem.html',
+    githubPath: 'site/docs/ecosystem.html',
+    zhBanner:
+      '<strong>中文导读 · 10 仓库纯 Taut 生态版图</strong><p>一站浏览全生态 10 个零 Rust 纯 Taut 仓库的职责边界、形式化定理与覆盖率进度，以及各领域与 C/Go/Python/Wasm/Lean 官方实现的实测对比。</p>',
+  },
+  'docs/ai-agents-and-skills': {
+    title: ['AI Agents, FTDD & Skills — Taut Docs', 'AI Agent 工程与 FTDD 规范 · Taut 文档'],
+    desc: [
+      'Formal-and-Test-Driven Development (FTDD 4R loop), anti-reward-hacking verification receipts, context-compression workflows, and agent engineering guardrails.',
+      '形式化+测试驱动开发（FTDD 4R 闭环）、反奖赏劫持验证收据、上下文压缩工作流与 AI 编码 Agent 工程护栏。',
+    ],
+    layout: 'reader',
+    srcFile: 'docs/ai-agents-and-skills.html',
+    githubPath: 'site/docs/ai-agents-and-skills.html',
+    zhBanner:
+      '<strong>中文导读 · FTDD 4R 与 AI 工程护栏</strong><p>介绍如何在 Taut 生态中落地「红形式化 → 绿形式化 → 可执行回归 → 棘轮锁死」四步 FTDD 闭环，以及防止 AI 弱化契约的防作弊验证门禁。</p>',
+  },
+  'taut-lean': {
+    title: ['taut-lean — Pure-Taut Lean 4 Prover & Kernel — Taut', 'taut-lean · 纯 Taut Lean 4 证明器与内核'],
+    desc: [
+      '100% Pure-Taut Lean 4 theorem prover and 0-axiom De Bruijn kernel with strict parity against official Lean 4.36.0 and standalone native binary distribution.',
+      '100% 纯 Taut 编写的 Lean 4 定理证明器与零公理 De Bruijn 内核，与官方 Lean 4.36.0 严格等价并以数 MB 单二进制独立分发。',
+    ],
+    layout: 'reader',
+    githubPath: 'site/taut-lean/index.html',
+    zhBanner:
+      '<strong>中文导读 · 纯 Taut 实现的 Lean 4 内核与证明器</strong><p><code>taut-lean</code> 以 100% 纯 Taut 实现 Lean 4.36.0 类型检查内核与前端，全仓库 100.00% <code>LOCKED_100</code> 验证覆盖，可离线复核 Taut 导出的 Lean 4 证明包。</p>',
+  },
   guide: {
     title: ['Getting Started Guide — Taut', '入门指南 · Taut'],
     desc: [
@@ -421,7 +516,7 @@ function escapeAttr(str) {
     .replace(/>/g, '&gt;')
 }
 
-function rewriteLinks(html, project) {
+function rewriteLinks(html, project, slug = '') {
   return html.replace(/\b(href|src)="([^"]+)"/g, (full, attr, raw) => {
     if (raw.startsWith('http://') || raw.startsWith('https://')) {
       if (raw === 'https://taut-lang.github.io/' || raw === 'https://taut-lang.github.io') {
@@ -440,6 +535,18 @@ function rewriteLinks(html, project) {
       if (mPreset) {
         const mapped = LEGACY_PRESET_MAP[mPreset[1]] || 'percent'
         return `${attr}="/taut/playground/?example=${mapped}"`
+      }
+      // Rewrite docs/*.html links (from sibling /taut/* or inside /taut/docs/*) to unified /taut/docs/<name>/ routes.
+      const mDocsSibling = raw.match(/^(?:\.\.\/)?docs\/([a-z0-9-]+)\.html(#.*)?$/i)
+      if (mDocsSibling) {
+        return `${attr}="/taut/docs/${mDocsSibling[1]}/${mDocsSibling[2] || ''}"`
+      }
+      if (slug === 'docs' || slug.startsWith('docs/')) {
+        if (raw === './' || raw === './index.html') return `${attr}="/taut/docs/"`
+        const mDocsLocal = raw.match(/^\.\/([a-z0-9-]+)\.html(#.*)?$/i)
+        if (mDocsLocal) {
+          return `${attr}="/taut/docs/${mDocsLocal[1]}/${mDocsLocal[2] || ''}"`
+        }
       }
     }
     if (raw === '../' || raw === '../index.html') {
@@ -565,7 +672,7 @@ function wrapImportedHtml(project, slug, meta, rawHtml) {
 
   const extracted = extractTocAndBody(mainMatch[1], meta.layout)
   const { toc, body: safeBody } = renameCollidingIds(extracted.toc, extracted.body)
-  let body = rewriteLinks(safeBody, project)
+  let body = rewriteLinks(safeBody, project, slug)
   body = injectBilingualTags(body, meta.heroZh)
 
   if (meta.zhBanner) {
@@ -725,16 +832,29 @@ export async function buildWrappedReferenceDocs(root, out) {
   if (!tautDir) console.error('No TAUT_SITE_DIR found. Emitting standalone fallback pages for /taut/* manuals.')
   if (!kovaDir) console.error('No KOVA_SITE_DIR found. Emitting standalone fallback pages for /kova/* manuals.')
 
-  // 1. Wrap all 7 Taut sub-pages
+  // 1. Wrap all Taut sub-pages (including readable docs/ guides & taut-lean)
   for (const [slug, meta] of Object.entries(TAUT_SUBPAGES)) {
     let html
     if (tautDir) {
-      const src = await readFile(join(tautDir, slug, 'index.html'), 'utf8')
+      const srcPath = meta.srcFile ? join(tautDir, meta.srcFile) : join(tautDir, slug, 'index.html')
+      const src = await readFile(srcPath, 'utf8')
       html = wrapImportedHtml('taut', slug, meta, src)
     } else {
       html = buildFallbackPage('taut', slug, meta)
     }
     await writeOut(out, `taut/${slug}/index.html`, html)
+  }
+
+  // Copy interactive 4-card Formal Verification showcase controller when present
+  if (tautDir) {
+    try {
+      const showcaseSrc = join(tautDir, 'showcase.js')
+      if ((await stat(showcaseSrc)).isFile()) {
+        await cp(showcaseSrc, join(out, 'taut', 'showcase.js'))
+      }
+    } catch (e) {
+      if (e.code !== 'ENOENT') throw e
+    }
   }
 
   // Copy static assets for /taut/ai-demo/ (JS, Wasm, WGSL, JSON, sources/)
