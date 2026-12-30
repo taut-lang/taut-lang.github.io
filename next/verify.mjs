@@ -118,9 +118,13 @@ for (const [path, html] of contents) {
     }
   }
 
-  // Zero retired syntax across ALL generated pages
+  // Zero retired syntax across ALL generated pages (allow explicit E0452 retirement note in style guide prose)
+  const checkHtml =
+    path === '/taut/docs/language-and-style/'
+      ? html.replaceAll('<code>@distinct</code> (<code>E0452</code>)', '<code>E0452</code>')
+      : html
   for (const [label, re] of RETIRED_PATTERNS) {
-    assert(!re.test(html), `${path}: contains retired syntax "${label}"`)
+    assert(!re.test(checkHtml), `${path}: contains retired syntax "${label}"`)
   }
 }
 
