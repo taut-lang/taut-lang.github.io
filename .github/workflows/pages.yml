@@ -95,8 +95,8 @@ jobs:
         run: |
           set -euo pipefail
           PREFIX="${RUNNER_TEMP}/taut-prefix"
-          mkdir -p "${PREFIX}/bin"
-          python3 _taut/scripts/fetch_stage0.py --dest "${PREFIX}/bin"
+          mkdir -p "${PREFIX}"
+          python3 _taut/scripts/fetch_stage0.py --dest "${PREFIX}"
           "${PREFIX}/bin/taut" --version
           echo "${PREFIX}/bin" >> "$GITHUB_PATH"
           echo "taut_bin=${PREFIX}/bin/taut" >> "$GITHUB_OUTPUT"
