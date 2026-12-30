@@ -12,7 +12,6 @@ fn acknowledge(requested Int, synced Int,
     }
 }
 
-pub fn main() Int {
+fn main() {
     print(acknowledge(9, 7, 10))
-    0
 }

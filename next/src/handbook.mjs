@@ -49,13 +49,12 @@ export const chapters = {
     y Int
 }
 
-pub fn main() Int {
+fn main() {
     let start = Point { x = 2, y = 4 }
     var end = start
     end.x = 9
     print(start.x)
     print(end.x)
-    0
 }`,
         '/taut/playground/?example=value',
       ],
@@ -937,12 +936,11 @@ z3 eq.smt2`,
         '在 Kit 仓库中创建返回第一个参数的函数，检查生成的返回指令。',
         `import kova_sdk
 
-pub fn main() Int {
+fn main() {
     let ty = kova_sdk.KirType.I64
     var f = kova_sdk.KirFuncBuilder.new("id", [ty], ty)
     f.emit_ret(f.param(0))
     print(f.render())
-    0
 }`,
         'kova_sdk/',
       ],

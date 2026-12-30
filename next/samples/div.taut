@@ -6,7 +6,6 @@ pub fn avg(total Int, count Int) Int {
     }
 }
 
-pub fn main() Int {
+fn main() {
     print(avg(100, 4))
-    0
 }

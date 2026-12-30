@@ -590,9 +590,8 @@ export const presets = {
     if n <= 1 { 1 } else { n * factorial(n - 1) }
 }
 
-pub fn main() Int {
+fn main() {
     print(factorial(6))
-    0
 }`,
   },
   value: {
@@ -602,13 +601,12 @@ pub fn main() Int {
     y Int
 }
 
-pub fn main() Int {
+fn main() {
     let start = Point { x = 2, y = 4 }
     var end = start
     end.x = 9
     print(start.x)
     print(end.x)
-    0
 }`,
   },
   ...guidePresets,

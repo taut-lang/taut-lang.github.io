@@ -11,9 +11,8 @@ pub pure fn remaining(used Percent) Percent {
     100 - used
 }
 
-pub fn main() Int {
+fn main() {
     print(remaining(42))
-    0
 }`
 
 const add = `module "math"

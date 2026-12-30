@@ -63,7 +63,7 @@ fn next(s BoxOffice, ev Action) BoxOffice {
     }
 }
 
-pub fn main() Int {
+fn main() {
     let s = start()
     let a = next(s, ReadA)
     let b = next(a, ReadB)
@@ -73,5 +73,4 @@ pub fn main() Int {
     print(b.sold)
     print(first.sold)
     print(last.sold)
-    0
 }

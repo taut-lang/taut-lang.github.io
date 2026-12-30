@@ -6,7 +6,6 @@ fn slot(page List[Int], i Int) Int {
     }
 }
 
-pub fn main() Int {
+fn main() {
     print(slot([42, 73], 1))
-    0
 }

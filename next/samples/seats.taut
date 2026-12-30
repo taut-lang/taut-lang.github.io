@@ -7,7 +7,6 @@ fn sell(left Seats, n Seats) Seats
     left - n
 }
 
-pub fn main() Int {
+fn main() {
     print(sell(3, 2))
-    0
 }

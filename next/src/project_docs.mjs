@@ -972,7 +972,7 @@ taut_kit = { git = "https://github.com/taut-lang/taut-kit.git", rev = "21ed28897
 import taut_kit.verifykit
 import taut_kit.kova_sdk
 
-pub fn main() Int {
+fn main() {
     // 1. Multi-label diagnostic rendering
     var sm = diag.SourceMap.new()
     let fid = sm.add_file("app.taut", "fn f(x Int) Int { x + 1 }\\n")
@@ -989,7 +989,6 @@ pub fn main() Int {
     var fb = kova_sdk.KirFuncBuilder.new("id", [kova_sdk.KirType.I64], kova_sdk.KirType.I64)
     fb.emit_ret(fb.param(0))
     print(fb.render())
-    0
 }`
     )}`
 
